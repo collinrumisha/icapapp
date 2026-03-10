@@ -1,0 +1,2330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Ischus Capital — Command Centre</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════ VARIABLES ═══════════════ */
+:root {
+  --navy:    #0B1D2E;
+  --navy2:   #112238;
+  --navy3:   #182F48;
+  --gold:    #D4A422;
+  --gold2:   #F0C040;
+  --gold-bg: rgba(212,164,34,0.08);
+  --white:   #F5F8FA;
+  --dim:     #8BA0B4;
+  --line:    rgba(212,164,34,0.18);
+  --green:   #1DB87A;
+  --red:     #E84444;
+  --amber:   #F5A623;
+  --blue:    #3B9DDD;
+  --card:    rgba(17,34,56,0.95);
+  --r:       12px;
+  --r-sm:    8px;
+  --shadow:  0 4px 32px rgba(0,0,0,0.45);
+}
+
+/* ═══════════════ RESET ═══════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--navy);
+  color: var(--white);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+button { font-family: inherit; cursor: pointer; border: none; outline: none; }
+a { color: inherit; text-decoration: none; }
+input, select, textarea { font-family: inherit; }
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: var(--navy2); }
+::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 4px; }
+
+/* ═══════════════ LAYOUT ═══════════════ */
+.app { display: flex; height: 100vh; overflow: hidden; }
+
+/* ═══════════════ SIDEBAR ═══════════════ */
+.sidebar {
+  width: 240px;
+  min-width: 240px;
+  background: var(--navy2);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+  transition: transform 0.3s ease, width 0.3s ease;
+  overflow: hidden;
+}
+.sidebar-logo {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.logo-top {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--gold);
+  letter-spacing: 1px;
+}
+.logo-sub {
+  font-size: 10px;
+  color: var(--dim);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 0;
+}
+.nav-group-label {
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--dim);
+  padding: 14px 20px 6px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 20px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--dim);
+  cursor: pointer;
+  border-left: 2px solid transparent;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.nav-item:hover { color: var(--white); background: rgba(255,255,255,0.04); }
+.nav-item.active {
+  color: var(--gold);
+  border-left-color: var(--gold);
+  background: var(--gold-bg);
+}
+.nav-icon { font-size: 16px; flex-shrink: 0; }
+.nav-badge {
+  margin-left: auto;
+  background: var(--gold);
+  color: var(--navy);
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 10px;
+}
+.sidebar-footer {
+  padding: 16px 20px;
+  border-top: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.user-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.user-avatar {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--gold);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 12px;
+  color: var(--navy);
+  flex-shrink: 0;
+}
+.user-name { font-size: 13px; font-weight: 600; }
+.user-role { font-size: 10px; color: var(--dim); }
+
+/* ═══════════════ TOPBAR (mobile) ═══════════════ */
+.topbar {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 56px;
+  background: var(--navy2);
+  border-bottom: 1px solid var(--line);
+  align-items: center;
+  padding: 0 16px;
+  z-index: 200;
+  gap: 12px;
+}
+.topbar-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--gold);
+  flex: 1;
+}
+.burger {
+  width: 36px; height: 36px;
+  border-radius: var(--r-sm);
+  background: var(--navy3);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 5px;
+  border: 1px solid var(--line);
+}
+.burger span {
+  display: block; width: 18px; height: 2px;
+  background: var(--gold); border-radius: 2px;
+  transition: all 0.3s;
+}
+.mobile-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 99;
+}
+.mobile-overlay.show { display: block; }
+
+/* ═══════════════ MAIN CONTENT ═══════════════ */
+.main {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--navy);
+  position: relative;
+}
+.page { display: none; padding: 32px; animation: fadeIn 0.25s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+/* ═══════════════ PAGE HEADER ═══════════════ */
+.page-header { margin-bottom: 28px; }
+.page-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 26px;
+  color: var(--white);
+  line-height: 1.2;
+}
+.page-subtitle { font-size: 13px; color: var(--dim); margin-top: 4px; }
+.breadcrumb { font-size: 11px; color: var(--dim); margin-bottom: 8px; letter-spacing: 0.5px; }
+.breadcrumb span { color: var(--gold); }
+
+/* ═══════════════ CARDS ═══════════════ */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 24px;
+}
+.card-sm { padding: 16px; }
+.card-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--dim);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+
+/* ═══════════════ GRID HELPERS ═══════════════ */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+.grid-auto { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap: 20px; }
+
+/* ═══════════════ KPI CARDS ═══════════════ */
+.kpi-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.kpi-card::before {
+  content:'';
+  position: absolute; top:0; left:0; right:0; height:2px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+}
+.kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--dim); margin-bottom: 8px; }
+.kpi-value {
+  font-family: 'Syne', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--white);
+  line-height: 1;
+}
+.kpi-value.green { color: var(--green); }
+.kpi-value.red { color: var(--red); }
+.kpi-value.gold { color: var(--gold); }
+.kpi-sub { font-size: 12px; color: var(--dim); margin-top: 4px; }
+.kpi-change {
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 6px;
+  display: flex; align-items: center; gap: 4px;
+}
+.kpi-change.up { color: var(--green); }
+.kpi-change.dn { color: var(--red); }
+
+/* ═══════════════ TAGS / BADGES ═══════════════ */
+.badge {
+  display: inline-flex; align-items: center;
+  font-size: 10px; font-weight: 700;
+  padding: 3px 8px; border-radius: 20px;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.badge-green  { background: rgba(29,184,122,0.15); color: var(--green); border:1px solid rgba(29,184,122,0.25); }
+.badge-red    { background: rgba(232,68,68,0.15);  color: var(--red);   border:1px solid rgba(232,68,68,0.25); }
+.badge-gold   { background: rgba(212,164,34,0.15); color: var(--gold);  border:1px solid rgba(212,164,34,0.25); }
+.badge-blue   { background: rgba(59,157,221,0.15); color: var(--blue);  border:1px solid rgba(59,157,221,0.25); }
+.badge-dim    { background: rgba(139,160,180,0.12);color: var(--dim);   border:1px solid rgba(139,160,180,0.2); }
+
+/* ═══════════════ TABLES ═══════════════ */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+thead tr { border-bottom: 1px solid var(--line); }
+th { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--dim); padding: 10px 14px; text-align: left; font-weight: 600; white-space: nowrap; }
+td { font-size: 13px; padding: 11px 14px; border-bottom: 1px solid rgba(212,164,34,0.06); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,0.02); }
+.mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+
+/* ═══════════════ PROGRESS BAR ═══════════════ */
+.progress-wrap { background: rgba(255,255,255,0.06); border-radius: 20px; overflow: hidden; height: 8px; }
+.progress-bar  { height: 100%; border-radius: 20px; transition: width 1s ease; }
+.progress-gold { background: linear-gradient(90deg, var(--gold), var(--gold2)); }
+.progress-green{ background: linear-gradient(90deg, var(--green), #30D48A); }
+.progress-red  { background: var(--red); }
+
+/* ═══════════════ RING CHARTS ═══════════════ */
+.ring-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+.ring-svg { transform: rotate(-90deg); }
+.ring-bg  { fill: none; stroke: rgba(255,255,255,0.08); }
+.ring-fg  { fill: none; stroke-linecap: round; transition: stroke-dashoffset 1.2s ease; }
+.ring-text {
+  position: absolute;
+  text-align: center;
+  font-family: 'Syne', sans-serif;
+}
+.ring-text .val { font-size: 18px; font-weight: 800; color: var(--white); display:block; }
+.ring-text .lbl { font-size: 9px; color: var(--dim); text-transform: uppercase; letter-spacing: 1px; }
+
+/* ═══════════════ BUTTONS ═══════════════ */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 18px; border-radius: var(--r-sm);
+  font-size: 13px; font-weight: 600;
+  transition: all 0.15s;
+}
+.btn-gold    { background: var(--gold); color: var(--navy); }
+.btn-gold:hover { background: var(--gold2); transform: translateY(-1px); }
+.btn-outline { background: transparent; border: 1px solid var(--line); color: var(--dim); }
+.btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+.btn-green   { background: var(--green); color: #fff; }
+.btn-red     { background: var(--red); color: #fff; }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+
+/* ═══════════════ FORMS ═══════════════ */
+.form-group { margin-bottom: 16px; }
+.form-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--dim); margin-bottom: 6px; display: block; font-weight: 600; }
+.form-input, .form-select, .form-textarea {
+  width: 100%;
+  background: var(--navy3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  color: var(--white);
+  padding: 10px 14px;
+  font-size: 13px;
+  transition: border-color 0.15s;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+.form-select option { background: var(--navy2); }
+.form-textarea { resize: vertical; min-height: 80px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+/* ═══════════════ SECTION DIVIDER ═══════════════ */
+.section-divider {
+  display: flex; align-items: center; gap: 12px; margin: 28px 0 20px;
+}
+.section-divider-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--white);
+  white-space: nowrap;
+}
+.section-divider-line { flex: 1; height: 1px; background: var(--line); }
+.section-divider-gold::before { content:''; display:block; width:4px; height:4px; background:var(--gold); border-radius:50%; }
+
+/* ═══════════════ MILESTONE BANNER ═══════════════ */
+.milestone-banner {
+  background: linear-gradient(135deg, rgba(212,164,34,0.15), rgba(212,164,34,0.05));
+  border: 1px solid rgba(212,164,34,0.35);
+  border-radius: var(--r);
+  padding: 14px 20px;
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 24px;
+}
+.milestone-icon { font-size: 24px; }
+.milestone-text { flex: 1; }
+.milestone-title { font-family:'Syne',sans-serif; font-size:14px; font-weight:700; color:var(--gold); }
+.milestone-sub   { font-size:12px; color:var(--dim); margin-top:2px; }
+
+/* ═══════════════ CHECKLIST ═══════════════ */
+.checklist-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.15s;
+  margin-bottom: 6px;
+}
+.checklist-item:hover { background: rgba(255,255,255,0.03); }
+.checklist-item.checked { background: rgba(29,184,122,0.06); border-color: rgba(29,184,122,0.2); }
+.checklist-item.blocked { background: rgba(232,68,68,0.06); border-color: rgba(232,68,68,0.2); }
+.check-box {
+  width: 22px; height: 22px; flex-shrink: 0;
+  border-radius: 6px; border: 2px solid var(--dim);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; transition: all 0.15s; margin-top: 1px;
+}
+.checklist-item.checked .check-box  { background: var(--green); border-color: var(--green); color:#fff; }
+.checklist-item.blocked .check-box  { background: var(--red);   border-color: var(--red);   color:#fff; }
+.check-text { font-size: 13px; line-height: 1.5; flex:1; }
+.check-tag  { font-size: 9px; font-weight:700; padding:2px 7px; border-radius:10px; letter-spacing:0.5px; flex-shrink:0; margin-top:2px; }
+
+/* ═══════════════ AI DECISION CARD ═══════════════ */
+.ai-card {
+  background: var(--card);
+  border-radius: var(--r);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.ai-card:hover { transform: translateY(-2px); box-shadow: 0 8px 40px rgba(0,0,0,0.4); }
+.ai-card-header { padding: 16px 20px; background: var(--navy3); }
+.ai-card-ticker { font-family:'Syne',sans-serif; font-size:20px; font-weight:800; }
+.ai-card-company { font-size:12px; color:var(--dim); margin-top:2px; }
+.ai-card-body { padding: 20px; }
+.ai-decision {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+}
+.ai-signal {
+  font-family:'Syne',sans-serif;
+  font-size: 22px; font-weight: 800;
+  padding: 6px 18px; border-radius: var(--r-sm);
+}
+.ai-signal.buy  { background: rgba(29,184,122,0.15);  color:var(--green); }
+.ai-signal.sell { background: rgba(232,68,68,0.15);   color:var(--red); }
+.ai-signal.hold { background: rgba(245,166,35,0.15);  color:var(--amber); }
+.ai-confidence  { font-size:13px; color:var(--dim); }
+.ai-conf-val    { font-size:20px; font-weight:700; color:var(--gold); font-family:'Syne',sans-serif; }
+.ai-reason      { font-size:12.5px; color: #BDC9D6; line-height:1.6; margin-bottom:14px; }
+.ai-metrics { display:grid; grid-template-columns: repeat(3,1fr); gap:10px; }
+.ai-metric { text-align:center; background:var(--navy3); border-radius:8px; padding:10px 6px; }
+.ai-metric-val { font-family:'JetBrains Mono',monospace; font-size:14px; font-weight:700; color:var(--white); }
+.ai-metric-key { font-size:9px; color:var(--dim); text-transform:uppercase; letter-spacing:1px; margin-top:3px; }
+
+/* ═══════════════ ALERT / NOTICE ═══════════════ */
+.alert {
+  padding: 12px 16px; border-radius: var(--r-sm);
+  font-size: 13px; display: flex; gap: 10px; align-items: flex-start;
+  margin-bottom: 12px;
+}
+.alert-amber { background: rgba(245,166,35,0.1);  border-left: 3px solid var(--amber); }
+.alert-red   { background: rgba(232,68,68,0.1);   border-left: 3px solid var(--red); }
+.alert-green { background: rgba(29,184,122,0.1);  border-left: 3px solid var(--green); }
+.alert-blue  { background: rgba(59,157,221,0.1);  border-left: 3px solid var(--blue); }
+
+/* ═══════════════ EQUITY CURVE (canvas) ═══════════════ */
+.chart-wrap { position: relative; height: 200px; }
+
+/* ═══════════════ TABS ═══════════════ */
+.tab-bar { display:flex; gap:4px; margin-bottom:24px; padding:4px; background:var(--navy2); border-radius:var(--r-sm); border:1px solid var(--line); width:fit-content; }
+.tab-btn {
+  padding:8px 18px; font-size:12.5px; font-weight:600;
+  border-radius:6px; color:var(--dim); background:transparent;
+  transition:all 0.15s; white-space:nowrap;
+}
+.tab-btn.active { background:var(--navy3); color:var(--gold); border:1px solid var(--line); }
+
+/* ═══════════════ COURSE CARD ═══════════════ */
+.course-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+}
+.course-card:hover { transform:translateY(-3px); box-shadow:var(--shadow); }
+.course-thumb {
+  height: 100px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 40px;
+}
+.course-body { padding: 16px; }
+.course-title { font-family:'Syne',sans-serif; font-size:14px; font-weight:700; margin-bottom:6px; line-height:1.3; }
+.course-instructor { font-size:11px; color:var(--dim); margin-bottom:10px; }
+.course-progress { margin-bottom:10px; }
+.course-meta { display:flex; justify-content:space-between; align-items:center; font-size:11px; color:var(--dim); }
+
+/* ═══════════════ TRADE JOURNAL EMOTION ═══════════════ */
+.emotion-grid { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+.emotion-pill {
+  padding:7px 14px; border-radius:20px; font-size:12px; font-weight:600;
+  border: 2px solid transparent; cursor:pointer; transition:all 0.15s;
+  background: var(--navy3);
+}
+.emotion-pill.green-zone { border-color:rgba(29,184,122,0.3); color:var(--green); }
+.emotion-pill.amber-zone { border-color:rgba(245,166,35,0.3);  color:var(--amber); }
+.emotion-pill.red-zone   { border-color:rgba(232,68,68,0.3);   color:var(--red); }
+.emotion-pill.selected   { box-shadow: 0 0 0 2px currentColor; }
+
+/* ═══════════════ FORECAST TABLE ═══════════════ */
+.forecast-row { display:grid; grid-template-columns:2fr 1fr 1fr 1fr 1fr 1fr; gap:0; }
+.forecast-row > div { padding:10px 14px; font-size:13px; border-bottom:1px solid var(--line); }
+.forecast-head > div { font-size:10px; text-transform:uppercase; letter-spacing:1px; color:var(--dim); background:var(--navy3); font-weight:600; }
+.forecast-total > div { font-weight:700; color:var(--gold); background:var(--gold-bg); }
+
+/* ═══════════════ MEDIA BOOKING ═══════════════ */
+.package-card {
+  background: var(--navy3);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.package-card:hover, .package-card.selected { border-color: var(--gold); background: var(--gold-bg); }
+.package-tier { font-size:10px; text-transform:uppercase; letter-spacing:1.5px; color:var(--dim); margin-bottom:6px; }
+.package-price { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; color:var(--gold); }
+.package-period { font-size:11px; color:var(--dim); }
+.package-items { margin-top:12px; }
+.package-item { font-size:12px; color:#BDC9D6; padding:3px 0; display:flex; gap:8px; }
+.package-item::before { content:'→'; color:var(--gold); flex-shrink:0; }
+
+/* ═══════════════ RULES ═══════════════ */
+.rule-item {
+  display:flex; gap:12px;
+  padding:14px 16px;
+  border-radius:var(--r-sm);
+  margin-bottom:8px;
+  background:var(--navy3);
+  border-left: 3px solid var(--line);
+  transition: border-color 0.15s;
+}
+.rule-item:hover { border-left-color: var(--gold); }
+.rule-num {
+  width:28px; height:28px; flex-shrink:0;
+  border-radius:50%; background:var(--gold);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Syne',sans-serif; font-size:12px; font-weight:800; color:var(--navy);
+}
+.rule-text { flex:1; font-size:13px; line-height:1.6; }
+.rule-category { font-size:9px; text-transform:uppercase; letter-spacing:1px; font-weight:700; margin-top:4px; }
+
+/* ═══════════════ MOBILE RESPONSIVE ═══════════════ */
+@media (max-width: 900px) {
+  .sidebar {
+    position: fixed; top:0; left:0; bottom:0;
+    transform: translateX(-100%);
+    z-index: 150;
+  }
+  .sidebar.open { transform: translateX(0); }
+  .topbar { display: flex; }
+  .main { padding-top: 56px; }
+  .page { padding: 20px 16px; }
+  .grid-4 { grid-template-columns: 1fr 1fr; }
+  .grid-3 { grid-template-columns: 1fr 1fr; }
+  .grid-2 { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .ai-metrics { grid-template-columns: 1fr 1fr 1fr; }
+  .forecast-row { grid-template-columns: 2fr 1fr 1fr; overflow-x:auto; }
+  .page-title { font-size: 21px; }
+  .tab-bar { overflow-x:auto; width:100%; }
+}
+@media (max-width: 540px) {
+  .grid-4 { grid-template-columns: 1fr 1fr; }
+  .grid-3 { grid-template-columns: 1fr; }
+  .kpi-value { font-size: 22px; }
+  .ai-metrics { grid-template-columns: repeat(3,1fr); }
+}
+
+/* ═══════════════ SCROLLABLE CONTENT FIX ═══════════════ */
+.scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* separator line utility */
+.sep { height: 1px; background: var(--line); margin: 20px 0; }
+.mt-8 { margin-top: 8px; }
+.mt-12 { margin-top: 12px; }
+.mt-16 { margin-top: 16px; }
+.mt-20 { margin-top: 20px; }
+.mt-24 { margin-top: 24px; }
+.mb-8 { margin-bottom: 8px; }
+.mb-12 { margin-bottom: 12px; }
+.mb-16 { margin-bottom: 16px; }
+.mb-20 { margin-bottom: 20px; }
+.flex { display:flex; }
+.flex-between { display:flex; justify-content:space-between; align-items:center; }
+.flex-center  { display:flex; justify-content:center; align-items:center; }
+.gap-8  { gap:8px; }
+.gap-12 { gap:12px; }
+.gap-16 { gap:16px; }
+.text-dim { color: var(--dim); }
+.text-gold { color: var(--gold); }
+.text-green { color: var(--green); }
+.text-red { color: var(--red); }
+.text-sm { font-size: 12px; }
+.font-mono { font-family: 'JetBrains Mono', monospace; }
+.fw-700 { font-weight: 700; }
+.syne { font-family: 'Syne', sans-serif; }
+
+/* ═══════════════ DECISION BANNER ═══════════════ */
+#go-banner {
+  padding: 14px 20px; border-radius: var(--r); margin-top: 20px;
+  font-family:'Syne',sans-serif; font-size:16px; font-weight:800;
+  text-align: center; letter-spacing:1px;
+  display:none;
+}
+#go-banner.go    { background: rgba(29,184,122,0.15); border:2px solid var(--green); color:var(--green); display:block; }
+#go-banner.nogo  { background: rgba(232,68,68,0.15);  border:2px solid var(--red);   color:var(--red);   display:block; }
+
+/* ══════ R:R CALC ══════ */
+.calc-display {
+  background: var(--navy3); border: 1px solid var(--line);
+  border-radius: var(--r); padding: 16px 20px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+  margin-top:14px;
+}
+.calc-item { text-align:center; }
+.calc-val { font-family:'Syne',sans-serif; font-size:20px; font-weight:800; color:var(--gold); }
+.calc-label { font-size:10px; text-transform:uppercase; letter-spacing:1px; color:var(--dim); margin-top:3px; }
+
+/* ═══ JOURNAL ENTRY ═══ */
+.journal-entry {
+  background:var(--navy3); border:1px solid var(--line); border-radius:var(--r);
+  padding:18px 20px; margin-bottom:12px;
+  border-left: 3px solid var(--gold);
+}
+.journal-meta { display:flex; gap:10px; align-items:center; margin-bottom:10px; flex-wrap:wrap; }
+.journal-date  { font-size:11px; color:var(--dim); font-family:'JetBrains Mono',monospace; }
+.journal-body  { font-size:13.5px; line-height:1.7; color:#D0DCE8; }
+
+/* ═══ COMMUNITY ═══ */
+.forum-post {
+  background:var(--navy3); border:1px solid var(--line); border-radius:var(--r);
+  padding:16px 18px; margin-bottom:10px; transition:border-color 0.15s;
+}
+.forum-post:hover { border-color: var(--gold); }
+.post-header { display:flex; gap:10px; align-items:flex-start; margin-bottom:8px; }
+.post-avatar {
+  width:32px; height:32px; border-radius:50%; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Syne',sans-serif; font-weight:700; font-size:12px; color:var(--navy);
+}
+.post-text { font-size:13px; line-height:1.6; color:#C8D6E0; }
+.post-actions { display:flex; gap:16px; margin-top:10px; }
+.post-action { font-size:11px; color:var(--dim); cursor:pointer; display:flex; gap:4px; align-items:center; }
+.post-action:hover { color:var(--gold); }
+</style>
+</head>
+<body>
+
+<!-- MOBILE TOPBAR -->
+<div class="topbar" id="topbar">
+  <button class="burger" id="burger-btn" onclick="toggleSidebar()">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="topbar-logo">ICAP</div>
+  <div class="badge badge-gold" id="topbar-user">VB</div>
+</div>
+
+<!-- MOBILE OVERLAY -->
+<div class="mobile-overlay" id="mob-overlay" onclick="toggleSidebar()"></div>
+
+<div class="app">
+  <!-- ══════════ SIDEBAR ══════════ -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-top">⚡ ISCHUS</div>
+      <div class="logo-sub">Capital Command Centre</div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-group-label">Overview</div>
+      <div class="nav-item active" onclick="nav('dashboard')">
+        <span class="nav-icon">🏠</span> Dashboard
+      </div>
+
+      <div class="nav-group-label">Trading</div>
+      <div class="nav-item" onclick="nav('tracker')">
+        <span class="nav-icon">📈</span> Prop Challenge Tracker
+      </div>
+      <div class="nav-item" onclick="nav('pretrade')">
+        <span class="nav-icon">✅</span> Pre-Trade Form
+      </div>
+      <div class="nav-item" onclick="nav('tradelog')">
+        <span class="nav-icon">📒</span> Trade Journal
+      </div>
+      <div class="nav-item" onclick="nav('rules')">
+        <span class="nav-icon">📌</span> Trading Rules
+      </div>
+
+      <div class="nav-group-label">Education</div>
+      <div class="nav-item" onclick="nav('courses')">
+        <span class="nav-icon">🎓</span> Course Library
+      </div>
+      <div class="nav-item" onclick="nav('ai-engine')">
+        <span class="nav-icon">🤖</span> AI DSE Intelligence
+        <span class="nav-badge">AI</span>
+      </div>
+
+      <div class="nav-group-label">Portfolio</div>
+      <div class="nav-item" onclick="nav('portfolio')">
+        <span class="nav-icon">💼</span> Investment Tracker
+      </div>
+
+      <div class="nav-group-label">Community</div>
+      <div class="nav-item" onclick="nav('community')">
+        <span class="nav-icon">👥</span> Community Hub
+      </div>
+
+      <div class="nav-group-label">Business</div>
+      <div class="nav-item" onclick="nav('forecast')">
+        <span class="nav-icon">📊</span> Financials & Forecast
+      </div>
+      <div class="nav-item" onclick="nav('media')">
+        <span class="nav-icon">🎬</span> Ischus Media
+      </div>
+      <div class="nav-item" onclick="nav('opslog')">
+        <span class="nav-icon">🗂️</span> Daily Ops Log
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-pill">
+        <div class="user-avatar" id="sb-avatar">VB</div>
+        <div>
+          <div class="user-name" id="sb-name">Victor Busara</div>
+          <div class="user-role">CEO &amp; Founder</div>
+        </div>
+      </div>
+      <div style="margin-top:10px; display:flex; gap:8px;">
+        <button class="btn btn-outline btn-sm" style="flex:1" onclick="switchUser()">Switch User</button>
+        <button class="btn btn-outline btn-sm" onclick="nav('settings')">⚙</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ══════════ MAIN ══════════ -->
+  <main class="main" id="main">
+
+    <!-- ════════════════════════ PAGE: DASHBOARD ════════════════════════ -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div class="page-title">Command Centre</div>
+        <div class="page-subtitle">Tuesday, 10 March 2026 · Dar es Salaam</div>
+      </div>
+
+      <!-- MILESTONE -->
+      <div class="milestone-banner">
+        <div class="milestone-icon">🏆</div>
+        <div class="milestone-text">
+          <div class="milestone-title">MILESTONE — Victor passed the $5,000 Funding Pips evaluation. FUNDED as of 09 March 2026!</div>
+          <div class="milestone-sub">Collin's evaluation challenge is in progress · Combined funded capital: $5,000 live</div>
+        </div>
+        <div class="badge badge-green">Active</div>
+      </div>
+
+      <!-- KPI ROW -->
+      <div class="grid-4 mb-20">
+        <div class="kpi-card">
+          <div class="kpi-label">Total P&L — Today</div>
+          <div class="kpi-value green" id="dash-pnl">$0.00</div>
+          <div class="kpi-sub">Both accounts combined</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">ICAP Fund (30%)</div>
+          <div class="kpi-value gold" id="dash-icap">$0.00</div>
+          <div class="kpi-sub">Accumulated company share</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Win Rate</div>
+          <div class="kpi-value" id="dash-winrate">—</div>
+          <div class="kpi-sub">Across all accounts</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Active Accounts</div>
+          <div class="kpi-value gold">2</div>
+          <div class="kpi-sub">Victor funded · Collin eval</div>
+        </div>
+      </div>
+
+      <!-- ACCOUNTS ROW -->
+      <div class="section-divider">
+        <div class="section-divider-gold"></div>
+        <div class="section-divider-title">Live Accounts</div>
+        <div class="section-divider-line"></div>
+      </div>
+      <div class="grid-2 mb-20" id="account-cards-wrap">
+        <!-- rendered by JS -->
+      </div>
+
+      <!-- BOTTOM ROW -->
+      <div class="grid-2">
+        <!-- Recent Trades -->
+        <div class="card">
+          <div class="flex-between mb-12">
+            <div class="card-title">Recent Trades</div>
+            <button class="btn btn-outline btn-sm" onclick="nav('tradelog')">View All</button>
+          </div>
+          <div class="table-wrap">
+            <table id="recent-trades-table">
+              <thead><tr><th>Pair</th><th>Dir</th><th>Lots</th><th>P&L</th><th>Date</th></tr></thead>
+              <tbody id="recent-trades-body">
+                <tr><td colspan="5" style="text-align:center;color:var(--dim);padding:24px">No trades yet — log your first trade</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card">
+          <div class="card-title mb-12">Quick Actions</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <button class="btn btn-gold" style="justify-content:center" onclick="nav('pretrade')">📋 Pre-Trade Check</button>
+            <button class="btn btn-outline" style="justify-content:center" onclick="nav('tradelog')">📝 Log Trade</button>
+            <button class="btn btn-outline" style="justify-content:center" onclick="nav('ai-engine')">🤖 DSE AI Scan</button>
+            <button class="btn btn-outline" style="justify-content:center" onclick="nav('tracker')">📈 Prop Tracker</button>
+            <button class="btn btn-outline" style="justify-content:center" onclick="nav('courses')">🎓 Courses</button>
+            <button class="btn btn-outline" style="justify-content:center" onclick="nav('media')">🎬 Media Bookings</button>
+          </div>
+
+          <div class="sep"></div>
+          <div class="card-title mb-8">Challenge Parameters</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div style="background:var(--navy3);border-radius:8px;padding:10px 12px;">
+              <div class="text-sm text-dim">Profit Target</div>
+              <div class="syne fw-700 text-green" style="font-size:16px;">8% = $400</div>
+            </div>
+            <div style="background:var(--navy3);border-radius:8px;padding:10px 12px;">
+              <div class="text-sm text-dim">Daily DD Limit</div>
+              <div class="syne fw-700 text-red" style="font-size:16px;">4% = $200</div>
+            </div>
+            <div style="background:var(--navy3);border-radius:8px;padding:10px 12px;">
+              <div class="text-sm text-dim">Total DD Limit</div>
+              <div class="syne fw-700 text-red" style="font-size:16px;">8% = $400</div>
+            </div>
+            <div style="background:var(--navy3);border-radius:8px;padding:10px 12px;">
+              <div class="text-sm text-dim">Profit Split</div>
+              <div class="syne fw-700 text-gold" style="font-size:16px;">70 / 30</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ PAGE: PROP TRACKER ════════════════════════ -->
+    <div class="page" id="page-tracker">
+      <div class="breadcrumb">Trading <span>/ Prop Challenge Tracker</span></div>
+      <div class="page-header">
+        <div class="page-title">Prop Challenge Tracker</div>
+        <div class="page-subtitle">Live challenge progress · Funding Pips · March 2026</div>
+      </div>
+
+      <div class="milestone-banner">
+        <div class="milestone-icon">🏆</div>
+        <div class="milestone-text">
+          <div class="milestone-title">Victor PASSED — Funded Account Active ✅</div>
+          <div class="milestone-sub">Passed 09 March 2026 · Now trading live $5,000 · Collin challenge in progress</div>
+        </div>
+      </div>
+
+      <div id="tracker-cards" class="grid-2 mb-24"><!-- JS renders --></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="flex-between mb-16">
+            <div class="card-title">Equity Curve</div>
+            <select class="form-select" style="width:auto;padding:6px 12px;font-size:12px;" id="curve-account-sel" onchange="drawEquityCurve()">
+              <option value="0">Victor (Funded)</option>
+              <option value="1">Collin (Evaluation)</option>
+            </select>
+          </div>
+          <div class="chart-wrap"><canvas id="equityCanvas"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title mb-16">Scale-Up Roadmap</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Month</th><th>Accounts</th><th>Capital</th><th>Monthly 5%</th><th>ICAP 30%</th></tr></thead>
+              <tbody>
+                <tr><td class="text-dim">Month 4</td><td>2</td><td>$25,000</td><td class="text-green">$1,250</td><td class="text-gold">$375</td></tr>
+                <tr><td class="text-dim">Month 8</td><td>5</td><td>$80,000</td><td class="text-green">$4,000</td><td class="text-gold">$1,200</td></tr>
+                <tr><td class="text-dim">Month 12</td><td>8</td><td>$200,000</td><td class="text-green">$10,000</td><td class="text-gold">$3,000</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="sep"></div>
+          <div class="alert alert-blue" style="margin:0">
+            <span>ℹ️</span>
+            <div>Each funded account passes 30% of monthly profits automatically to ICAP operating fund. Victor and Collin keep 70% personally.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADD ACCOUNT -->
+      <div class="section-divider mt-24">
+        <div class="section-divider-gold"></div>
+        <div class="section-divider-title">Manage Accounts</div>
+        <div class="section-divider-line"></div>
+      </div>
+      <div class="card mt-16">
+        <div class="card-title mb-16">Add New Prop Account</div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Account Name</label><input class="form-input" id="new-acc-name" placeholder="e.g. FTMO #3 — Victor"/></div>
+          <div class="form-group"><label class="form-label">Firm</label><input class="form-input" id="new-acc-firm" placeholder="Funding Pips / FTMO / The5ers"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Trader</label>
+            <select class="form-select" id="new-acc-trader"><option>Victor</option><option>Collin</option></select>
+          </div>
+          <div class="form-group"><label class="form-label">Account Size (USD)</label><input class="form-input" type="number" id="new-acc-size" placeholder="5000"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Phase</label>
+            <select class="form-select" id="new-acc-phase"><option>Evaluation</option><option>Funded Phase 1</option><option>Funded Phase 2</option><option>Scaling Plan</option></select>
+          </div>
+          <div class="form-group"><label class="form-label">Start Date</label><input class="form-input" type="date" id="new-acc-date"/></div>
+        </div>
+        <button class="btn btn-gold" onclick="addAccount()">+ Add Account</button>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ PAGE: PRE-TRADE FORM ════════════════════════ -->
+    <div class="page" id="page-pretrade">
+      <div class="breadcrumb">Trading <span>/ Pre-Trade Form</span></div>
+      <div class="page-header">
+        <div class="page-title">Pre-Trade Form</div>
+        <div class="page-subtitle">Complete EVERY section before entering any trade. No exceptions.</div>
+      </div>
+
+      <div class="alert alert-amber">
+        <span>⚠️</span><div><strong>Rule:</strong> If you cannot complete this form clearly — you are not ready to trade. Close the platform and come back.</div>
+      </div>
+
+      <!-- SECTION A -->
+      <div class="section-divider mt-20"><div class="section-divider-gold"></div><div class="section-divider-title">A — Market Context</div><div class="section-divider-line"></div></div>
+      <div class="card mb-20">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Account</label>
+            <select class="form-select" id="pt-account">
+              <option>Victor — Funded #1 ($5,000)</option>
+              <option>Collin — Evaluation #1 ($5,000)</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">Session</label>
+            <select class="form-select" id="pt-session">
+              <option>London</option><option>New York</option><option>London/NY Overlap</option><option>Asian</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Market Bias</label>
+            <select class="form-select" id="pt-bias">
+              <option value="">Select bias...</option>
+              <option>📈 Bullish</option><option>📉 Bearish</option><option>➡️ Neutral / Ranging</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">High-Impact News Events</label>
+            <input class="form-input" id="pt-news" placeholder="e.g. NFP 15:30 UTC — or None"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION B: CHECKLIST -->
+      <div class="section-divider"><div class="section-divider-gold"></div><div class="section-divider-title">B — Pre-Trade Checklist (ALL must pass)</div><div class="section-divider-line"></div></div>
+      <div class="card mb-20" id="checklist-wrap">
+        <!-- rendered by JS -->
+      </div>
+
+      <!-- SECTION C: SETUP -->
+      <div class="section-divider"><div class="section-divider-gold"></div><div class="section-divider-title">C — Trade Setup</div><div class="section-divider-line"></div></div>
+      <div class="card mb-20">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Currency Pair</label><input class="form-input" id="pt-pair" placeholder="e.g. EURUSD" oninput="calcRR()"/></div>
+          <div class="form-group"><label class="form-label">Direction</label>
+            <select class="form-select" id="pt-dir"><option value="">Select...</option><option>BUY</option><option>SELL</option></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Entry Price</label><input class="form-input" type="number" id="pt-entry" placeholder="1.08500" step="0.00001" oninput="calcRR()"/></div>
+          <div class="form-group"><label class="form-label">Lot Size</label><input class="form-input" type="number" id="pt-lots" placeholder="0.10" step="0.01" oninput="calcRR()"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Stop Loss</label><input class="form-input" type="number" id="pt-sl" placeholder="1.08300" step="0.00001" oninput="calcRR()"/></div>
+          <div class="form-group"><label class="form-label">Take Profit</label><input class="form-input" type="number" id="pt-tp" placeholder="1.09000" step="0.00001" oninput="calcRR()"/></div>
+        </div>
+        <div class="form-group"><label class="form-label">Setup Type</label>
+          <select class="form-select" id="pt-setup">
+            <option value="">Select setup...</option>
+            <option>Breakout</option><option>Pullback / Retest</option><option>Trend Follow</option>
+            <option>Reversal</option><option>Range Bounce</option><option>S&R Level</option><option>News Play</option>
+          </select>
+        </div>
+
+        <!-- R:R CALC -->
+        <div class="calc-display" id="rr-display">
+          <div class="calc-item"><div class="calc-val" id="calc-risk">—</div><div class="calc-label">Risk (USD)</div></div>
+          <div class="calc-item"><div class="calc-val" id="calc-reward">—</div><div class="calc-label">Reward (USD)</div></div>
+          <div class="calc-item"><div class="calc-val" id="calc-rr">—</div><div class="calc-label">R : R</div></div>
+        </div>
+      </div>
+
+      <!-- SECTION D: REASON -->
+      <div class="section-divider"><div class="section-divider-gold"></div><div class="section-divider-title">D — Trade Reason</div><div class="section-divider-line"></div></div>
+      <div class="card mb-20">
+        <div class="form-group"><label class="form-label">Why are you entering this trade?</label>
+          <textarea class="form-textarea" id="pt-reason" rows="4" placeholder="Describe the setup. What does the chart show? What is your confluence? Be specific — if you can't write it, don't take it."></textarea>
+        </div>
+        <div class="form-group"><label class="form-label">What would INVALIDATE this setup?</label>
+          <textarea class="form-textarea" id="pt-invalidate" rows="2" placeholder="e.g. Price closes above 1.0920 on H4..."></textarea>
+        </div>
+      </div>
+
+      <!-- SECTION E: EMOTION -->
+      <div class="section-divider"><div class="section-divider-gold"></div><div class="section-divider-title">E — Emotional State</div><div class="section-divider-line"></div></div>
+      <div class="card mb-20">
+        <div class="card-title mb-12">Select your current state:</div>
+        <div class="emotion-grid">
+          <div class="emotion-pill green-zone" onclick="selectEmotion(this,'green')">😌 Calm &amp; Focused</div>
+          <div class="emotion-pill green-zone" onclick="selectEmotion(this,'green')">🎯 Disciplined</div>
+          <div class="emotion-pill green-zone" onclick="selectEmotion(this,'green')">⚖️ Neutral</div>
+          <div class="emotion-pill amber-zone" onclick="selectEmotion(this,'amber')">😬 Slightly Anxious</div>
+          <div class="emotion-pill amber-zone" onclick="selectEmotion(this,'amber')">⏳ Impatient</div>
+          <div class="emotion-pill amber-zone" onclick="selectEmotion(this,'amber')">😴 Tired</div>
+          <div class="emotion-pill red-zone" onclick="selectEmotion(this,'red')">😤 Angry / Frustrated</div>
+          <div class="emotion-pill red-zone" onclick="selectEmotion(this,'red')">🚀 FOMO</div>
+          <div class="emotion-pill red-zone" onclick="selectEmotion(this,'red')">🎰 Revenge Trade</div>
+          <div class="emotion-pill red-zone" onclick="selectEmotion(this,'red')">💰 Greedy</div>
+        </div>
+        <div id="emotion-warning" style="display:none" class="alert alert-red mt-12">
+          <span>🚫</span><div><strong>DO NOT TRADE.</strong> Your emotional state is compromised. Step away, breathe, come back tomorrow.</div>
+        </div>
+      </div>
+
+      <!-- GO/NO-GO -->
+      <div id="go-banner"></div>
+      <div style="display:flex;gap:12px;margin-top:16px;flex-wrap:wrap;">
+        <button class="btn btn-gold" onclick="logTradeFromPreTrade()" style="flex:1;justify-content:center">📝 Log This Trade Entry</button>
+        <button class="btn btn-outline" onclick="resetPreTrade()" style="justify-content:center">↺ Reset Form</button>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ PAGE: TRADE LOG ════════════════════════ -->
+    <div class="page" id="page-tradelog">
+      <div class="breadcrumb">Trading <span>/ Trade Journal</span></div>
+      <div class="page-header">
+        <div class="page-title">Trade Journal</div>
+        <div class="page-subtitle">Complete record of all trades · update on close</div>
+      </div>
+
+      <!-- STATS ROW -->
+      <div class="grid-4 mb-20" id="tlog-stats">
+        <div class="kpi-card"><div class="kpi-label">Total Trades</div><div class="kpi-value" id="tl-total">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Win Rate</div><div class="kpi-value green" id="tl-wr">—</div></div>
+        <div class="kpi-card"><div class="kpi-label">Total P&L</div><div class="kpi-value" id="tl-pnl">$0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Profit Factor</div><div class="kpi-value gold" id="tl-pf">—</div></div>
+      </div>
+
+      <!-- OPEN POSITIONS -->
+      <div class="section-divider"><div class="section-divider-gold"></div><div class="section-divider-title">Open Positions</div><div class="section-divider-line"></div></div>
+      <div id="open-trades-wrap" class="mb-24">
+        <div class="card"><p style="text-align:center;color:var(--dim);padding:20px">No open trades</p></div>
+      </div>
+
+      <!-- LOG TRADE -->
+      <div class="section-divider"><div class="section-divider-gold"></div><div class="section-divider-title">Log New Trade</div><div class="section-divider-line"></div></div>
+      <div class="card mb-20">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Account</label>
+            <select class="form-select" id="tl-account">
+              <option>Victor — Funded #1</option><option>Collin — Evaluation #1</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">Currency Pair</label><input class="form-input" id="tl-pair" placeholder="EURUSD"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Direction</label>
+            <select class="form-select" id="tl-dir"><option>BUY</option><option>SELL</option></select>
+          </div>
+          <div class="form-group"><label class="form-label">Lot Size</label><input class="form-input" type="number" id="tl-lots" placeholder="0.10" step="0.01"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Entry Price</label><input class="form-input" type="number" id="tl-entry" placeholder="1.08500" step="0.00001"/></div>
+          <div class="form-group"><label class="form-label">Stop Loss</label><input class="form-input" type="number" id="tl-sl" placeholder="1.08300" step="0.00001"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Take Profit</label><input class="form-input" type="number" id="tl-tp" placeholder="1.09000" step="0.00001"/></div>
+          <div class="form-group"><label class="form-label">Setup</label>
+            <select class="form-select" id="tl-setup">
+              <option>Breakout</option><option>Pullback/Retest</option><option>Trend Follow</option><option>Reversal</option><option>Range Bounce</option><option>S&R Level</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group"><label class="form-label">Notes</label>
+          <textarea class="form-textarea" id="tl-notes" rows="2" placeholder="Setup rationale, confluences..."></textarea>
+        </div>
+        <button class="btn btn-gold" onclick="logTrade()">+ Log Trade (Open)</button>
+      </div>
+
+      <!-- TRADE HISTORY -->
+      <div class="section-divider"><div class="section-divider-gold"></div><div class="section-divider-title">Trade History</div><div class="section-divider-line"></div></div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Date</th><th>Account</th><th>Pair</th><th>Dir</th><th>Lots</th><th>Entry</th><th>Exit</th><th>Setup</th><th>P&L</th><th>Status</th><th></th></tr></thead>
+            <tbody id="trade-history-body">
+              <tr><td colspan="12" style="text-align:center;color:var(--dim);padding:24px">No trades logged yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ PAGE: RULES ════════════════════════ -->
+    <div class="page" id="page-rules">
+      <div class="breadcrumb">Trading <span>/ Trading Rules</span></div>
+      <div class="page-header">
+        <div class="page-title">Trading Rules</div>
+        <div class="page-subtitle">Read before every session. No exceptions. Discipline is the edge.</div>
+      </div>
+
+      <div class="alert alert-red mb-20">
+        <span>🛑</span><div><strong>Hard Stops:</strong> Daily drawdown 4% ($200) = STOP TODAY. Total drawdown 8% ($400) = ACCOUNT CLOSED. No SL = No trade. 2 consecutive losses = stop for the day.</div>
+      </div>
+
+      <div class="grid-2 mb-20">
+        <div class="card">
+          <div class="card-title mb-12" style="color:var(--red)">🚫 Hard Limits</div>
+          <div id="hard-rules-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-title mb-12" style="color:var(--green)">✅ Target & Structure</div>
+          <div id="target-rules-list"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title mb-16">Full Rule Set</div>
+        <div id="full-rules-list"></div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ PAGE: COURSES ════════════════════════ -->
+    <div class="page" id="page-courses">
+      <div class="breadcrumb">Education <span>/ Course Library</span></div>
+      <div class="page-header">
+        <div class="page-title">Africa's Investment University</div>
+        <div class="page-subtitle">10 courses · Forex · DSE Stocks · Bonds · Crypto · Real Estate · ETFs · UTT AMIS · More</div>
+      </div>
+
+      <div class="tab-bar mb-20">
+        <button class="tab-btn active" onclick="filterCourses('all',this)">All Courses</button>
+        <button class="tab-btn" onclick="filterCourses('p1',this)">Phase 1 — Core</button>
+        <button class="tab-btn" onclick="filterCourses('p2',this)">Phase 2</button>
+        <button class="tab-btn" onclick="filterCourses('p3',this)">Phase 3</button>
+        <button class="tab-btn" onclick="filterCourses('free',this)">Free</button>
+      </div>
+
+      <div class="grid-auto" id="course-grid"></div>
+    </div>
+
+    <!-- ════════════════════════ PAGE: AI DSE ENGINE ════════════════════════ -->
+    <div class="page" id="page-ai-engine">
+      <div class="breadcrumb">Education <span>/ AI DSE Intelligence</span></div>
+      <div class="page-header">
+        <div class="page-title">AI DSE Stock Intelligence</div>
+        <div class="page-subtitle">AI-powered BUY / SELL / HOLD decisions on DSE-listed stocks · Full Access feature</div>
+      </div>
+
+      <div class="alert alert-amber mb-20">
+        <span>⚠️</span><div>AI decisions are for educational and informational purposes only. Not financial advice. Always conduct your own research before investing.</div>
+      </div>
+
+      <!-- SCAN INPUT -->
+      <div class="card mb-24">
+        <div class="card-title mb-12">Analyse a DSE Stock</div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Stock Ticker</label>
+            <select class="form-select" id="ai-ticker">
+              <option value="">Select DSE stock...</option>
+              <option value="CRDB">CRDB Bank</option>
+              <option value="NMB">NMB Bank</option>
+              <option value="TBL">Tanzania Breweries</option>
+              <option value="SIMBA">Simba Cement</option>
+              <option value="DCB">DCB Commercial Bank</option>
+              <option value="TOL">TOL Gases</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">Report Period</label>
+            <select class="form-select" id="ai-period">
+              <option>Q3 2025</option><option>H1 2025</option><option>FY 2024</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-gold" onclick="runAIScan()">🤖 Run AI Analysis</button>
+      </div>
+
+      <!-- DSE CARDS GRID -->
+      <div class="section-divider"><div class="section-divider-gold"></div><div class="section-divider-title">Latest AI Signals</div><div class="section-divider-line"></div></div>
+      <div class="grid-auto" id="dse-cards-grid"></div>
+    </div>
+
+    <!-- ════════════════════════ PAGE: PORTFOLIO ════════════════════════ -->
+    <div class="page" id="page-portfolio">
+      <div class="breadcrumb">Portfolio <span>/ Investment Tracker</span></div>
+      <div class="page-header">
+        <div class="page-title">Investment Tracker</div>
+        <div class="page-subtitle">Forex · DSE Stocks · Portfolio performance in TZS &amp; USD</div>
+      </div>
+
+      <div class="grid-4 mb-20">
+        <div class="kpi-card"><div class="kpi-label">Total Portfolio Value</div><div class="kpi-value gold">TZS —</div></div>
+        <div class="kpi-card"><div class="kpi-label">Forex P&L</div><div class="kpi-value green">$0</div></div>
+        <div class="kpi-card"><div class="kpi-label">DSE Holdings</div><div class="kpi-value">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">USD/TZS Rate</div><div class="kpi-value gold">2,600</div></div>
+      </div>
+
+      <div class="grid-2 mb-20">
+        <div class="card">
+          <div class="card-title mb-16">Wealth Milestone Tracker</div>
+          <div id="milestone-goals"></div>
+        </div>
+        <div class="card">
+          <div class="card-title mb-16">DSE Watchlist</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Ticker</th><th>Company</th><th>Signal</th><th>Alert</th></tr></thead>
+              <tbody>
+                <tr><td class="font-mono">CRDB</td><td>CRDB Bank</td><td><span class="badge badge-green">BUY</span></td><td>🔔</td></tr>
+                <tr><td class="font-mono">NMB</td><td>NMB Bank</td><td><span class="badge badge-gold">HOLD</span></td><td>🔔</td></tr>
+                <tr><td class="font-mono">TBL</td><td>Tanzania Breweries</td><td><span class="badge badge-red">SELL</span></td><td>🔔</td></tr>
+                <tr><td class="font-mono">TOL</td><td>TOL Gases</td><td><span class="badge badge-green">BUY</span></td><td>🔔</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="flex-between mb-16">
+          <div class="card-title">Add Position</div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Asset Type</label>
+            <select class="form-select"><option>Forex</option><option>DSE Stock</option><option>Bond</option><option>Crypto</option><option>Real Estate</option></select>
+          </div>
+          <div class="form-group"><label class="form-label">Symbol / Name</label><input class="form-input" placeholder="e.g. EURUSD or CRDB"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Entry Value (USD)</label><input class="form-input" type="number" placeholder="500"/></div>
+          <div class="form-group"><label class="form-label">Current Value (USD)</label><input class="form-input" type="number" placeholder="520"/></div>
+        </div>
+        <button class="btn btn-gold">+ Add to Portfolio</button>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ PAGE: COMMUNITY ════════════════════════ -->
+    <div class="page" id="page-community">
+      <div class="breadcrumb">Community <span>/ Hub</span></div>
+      <div class="page-header">
+        <div class="page-title">Community Hub</div>
+        <div class="page-subtitle">Forex · DSE · Bonds · Crypto · Real Estate · Study Cohorts · Events</div>
+      </div>
+
+      <div class="tab-bar mb-20">
+        <button class="tab-btn active" onclick="switchForum('forex',this)">Forex</button>
+        <button class="tab-btn" onclick="switchForum('dse',this)">DSE Stocks</button>
+        <button class="tab-btn" onclick="switchForum('bonds',this)">Bonds</button>
+        <button class="tab-btn" onclick="switchForum('crypto',this)">Crypto</button>
+        <button class="tab-btn" onclick="switchForum('events',this)">Events</button>
+      </div>
+
+      <div class="grid-2" style="align-items:start">
+        <div>
+          <div id="forum-posts-wrap"></div>
+          <div class="card mt-16">
+            <div class="card-title mb-12">Post a Discussion</div>
+            <div class="form-group"><textarea class="form-textarea" id="forum-post-text" rows="3" placeholder="Share a trade idea, question, or insight..."></textarea></div>
+            <button class="btn btn-gold btn-sm" onclick="addForumPost()">Post</button>
+          </div>
+        </div>
+        <div>
+          <div class="card mb-16">
+            <div class="card-title mb-12">Upcoming Events</div>
+            <div id="events-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-title mb-12">Active Study Cohorts</div>
+            <div style="display:flex;flex-direction:column;gap:10px;" id="cohorts-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ PAGE: FORECAST ════════════════════════ -->
+    <div class="page" id="page-forecast">
+      <div class="breadcrumb">Business <span>/ Financials &amp; Forecast</span></div>
+      <div class="page-header">
+        <div class="page-title">Year 1 Financial Forecast</div>
+        <div class="page-subtitle">Three revenue pillars · Prop Trading + Education + AI Premium</div>
+      </div>
+
+      <div class="grid-4 mb-24">
+        <div class="kpi-card"><div class="kpi-label">Year 1 Total Revenue</div><div class="kpi-value gold">$22,675</div><div class="kpi-sub">Company operating fund</div></div>
+        <div class="kpi-card"><div class="kpi-label">Prop Trading (ICAP)</div><div class="kpi-value">$6,075</div><div class="kpi-sub">30% of prop profits</div></div>
+        <div class="kpi-card"><div class="kpi-label">Education Subs</div><div class="kpi-value">$8,700</div><div class="kpi-sub">Monthly subscriptions</div></div>
+        <div class="kpi-card"><div class="kpi-label">AI Premium + Courses</div><div class="kpi-value">$7,900</div><div class="kpi-sub">Full Access + singles</div></div>
+      </div>
+
+      <!-- REVENUE TABLE -->
+      <div class="card mb-24">
+        <div class="card-title mb-16">Quarterly Breakdown</div>
+        <div class="scroll-x">
+          <div class="forecast-row forecast-head">
+            <div>Revenue Source</div><div>Q1</div><div>Q2</div><div>Q3</div><div>Q4</div><div>Year Total</div>
+          </div>
+          <div class="forecast-row"><div>Prop Trading — ICAP 30%</div><div class="text-green">$375</div><div class="text-green">$900</div><div class="text-green">$1,800</div><div class="text-green">$3,000</div><div class="text-gold">$6,075</div></div>
+          <div class="forecast-row"><div>Education Subscriptions</div><div class="text-dim">$0</div><div class="text-green">$700</div><div class="text-green">$2,500</div><div class="text-green">$5,500</div><div class="text-gold">$8,700</div></div>
+          <div class="forecast-row"><div>Full Access — AI Stock Tier</div><div class="text-dim">$0</div><div class="text-green">$300</div><div class="text-green">$1,200</div><div class="text-green">$3,000</div><div class="text-gold">$4,500</div></div>
+          <div class="forecast-row"><div>Single Course Sales</div><div class="text-dim">$0</div><div class="text-green">$400</div><div class="text-green">$1,000</div><div class="text-green">$2,000</div><div class="text-gold">$3,400</div></div>
+          <div class="forecast-row forecast-total"><div>TOTAL COMPANY REVENUE</div><div>$375</div><div>$2,300</div><div>$6,500</div><div>$13,500</div><div>$22,675</div></div>
+        </div>
+      </div>
+
+      <!-- SUBSCRIPTION TIERS -->
+      <div class="section-divider"><div class="section-divider-gold"></div><div class="section-divider-title">Subscription Tiers</div><div class="section-divider-line"></div></div>
+      <div class="grid-auto mb-24">
+        <div class="card"><div class="kpi-label">Free</div><div class="kpi-value gold" style="font-size:20px">TZS 0</div><div class="text-sm text-dim mt-8">Personal Finance course · Community · Challenge tracker preview · 2 sample lessons</div></div>
+        <div class="card"><div class="kpi-label">Single Course</div><div class="kpi-value gold" style="font-size:20px">TZS 20,000</div><div class="text-sm text-dim mt-8">~$8/mo · 1 specific course of choice</div></div>
+        <div class="card"><div class="kpi-label">Investor Bundle</div><div class="kpi-value gold" style="font-size:20px">TZS 45,000</div><div class="text-sm text-dim mt-8">~$18/mo · All courses + live sessions + trade journal tools + community</div></div>
+        <div class="card" style="border-color:rgba(212,164,34,0.5)">
+          <div class="kpi-label">Full Access ⭐</div><div class="kpi-value gold" style="font-size:20px">TZS 65,000</div>
+          <div class="text-sm text-dim mt-8">~$26/mo · Everything + AI DSE Engine + priority support + all future courses</div>
+          <div class="badge badge-gold mt-8">Most Value</div>
+        </div>
+        <div class="card"><div class="kpi-label">Annual (Full Access)</div><div class="kpi-value gold" style="font-size:20px">TZS 650,000</div><div class="text-sm text-dim mt-8">~$260/yr · 17% saving · Best for committed learners</div></div>
+      </div>
+
+      <!-- FLYWHEEL -->
+      <div class="card" style="background:linear-gradient(135deg,var(--navy2),var(--navy3))">
+        <div class="card-title mb-12">The Ischus Capital Flywheel</div>
+        <div style="font-size:13px;line-height:2;color:#BDC9D6;text-align:center;">
+          Record Courses Now → Launch with Full Content → Subscribers Trust Us → They See Our Live Prop Challenge →
+          Credibility Drives More Subs → Revenue Funds Operations → Prop Profits Also Fund Operations →
+          Reinvest into More Challenges → Bigger Funded Accounts → More Prop Income → Hire More Experts →
+          More Courses → More Subscribers → <span class="text-gold fw-700">Repeat.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ PAGE: MEDIA ════════════════════════ -->
+    <div class="page" id="page-media">
+      <div class="breadcrumb">Business <span>/ Ischus Media</span></div>
+      <div class="page-header">
+        <div class="page-title">Ischus Media</div>
+        <div class="page-subtitle">Production equipment rental · subsidiary of Ischus Capital Ltd · Dar es Salaam</div>
+      </div>
+
+      <div class="grid-4 mb-20">
+        <div class="kpi-card"><div class="kpi-label">Asset Base</div><div class="kpi-value gold">TZS 40M+</div><div class="kpi-sub">Equipment value</div></div>
+        <div class="kpi-card"><div class="kpi-label">Year 1 Forecast</div><div class="kpi-value">TZS 53.2M</div><div class="kpi-sub">~USD 20,000</div></div>
+        <div class="kpi-card"><div class="kpi-label">ICAP Share (30%)</div><div class="kpi-value gold">TZS 15.9M</div><div class="kpi-sub">Flows to operating fund</div></div>
+        <div class="kpi-card"><div class="kpi-label">This Month Rev</div><div class="kpi-value" id="media-month-rev">TZS 0</div></div>
+      </div>
+
+      <div class="alert alert-amber mb-20">
+        <span>🔴</span><div><strong>Calendar Rule:</strong> Red = Capital recording (priority). Blue = Media booking. Red ALWAYS beats Blue. Sony A7 IV + Godox SL150 = Capital priority. MacBook M5 Pro = NEVER rented on recording day.</div>
+      </div>
+
+      <!-- PACKAGES -->
+      <div class="section-divider"><div class="section-divider-gold"></div><div class="section-divider-title">Rental Packages</div><div class="section-divider-line"></div></div>
+      <div class="grid-4 mb-24" id="media-packages-grid"></div>
+
+      <!-- BOOKING FORM -->
+      <div class="grid-2" style="align-items:start">
+        <div class="card">
+          <div class="card-title mb-16">Log a Booking</div>
+          <div class="form-group"><label class="form-label">Client Name</label><input class="form-input" id="media-client" placeholder="Client / Company name"/></div>
+          <div class="form-group"><label class="form-label">Package</label>
+            <select class="form-select" id="media-pkg-sel">
+              <option value="180000">Bronze 4hr — TZS 180,000</option>
+              <option value="300000">Bronze 8hr — TZS 300,000</option>
+              <option value="350000">Silver 4hr — TZS 350,000</option>
+              <option value="580000">Silver 8hr — TZS 580,000</option>
+              <option value="650000">Gold Dual-Cam 4hr — TZS 650,000</option>
+              <option value="1200000">Platinum Cinematic 8hr — TZS 1,200,000</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Date</label><input class="form-input" type="date" id="media-date"/></div>
+            <div class="form-group"><label class="form-label">Status</label>
+              <select class="form-select" id="media-status"><option>Confirmed</option><option>Pending</option><option>Completed</option><option>Cancelled</option></select>
+            </div>
+          </div>
+          <button class="btn btn-gold" onclick="addMediaBooking()">+ Add Booking</button>
+        </div>
+        <div class="card">
+          <div class="card-title mb-16">Recent Bookings</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>Client</th><th>Package</th><th>Amount</th><th>Status</th></tr></thead>
+              <tbody id="media-bookings-body">
+                <tr><td colspan="5" style="text-align:center;color:var(--dim);padding:20px">No bookings yet</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ PAGE: OPS LOG ════════════════════════ -->
+    <div class="page" id="page-opslog">
+      <div class="breadcrumb">Business <span>/ Daily Ops Log</span></div>
+      <div class="page-header">
+        <div class="page-title">Daily Operations Log</div>
+        <div class="page-subtitle">Journal entries · Daily reviews · Notes · Action items</div>
+      </div>
+
+      <div class="grid-2 mb-20" style="align-items:start">
+        <div class="card">
+          <div class="card-title mb-16">Add Entry</div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Type</label>
+              <select class="form-select" id="ops-type">
+                <option>Daily Review</option><option>Trade Lesson</option><option>Win</option><option>Mistake</option>
+                <option>Market Observation</option><option>Business Note</option><option>Action Item</option><option>Media Booking Note</option>
+              </select>
+            </div>
+            <div class="form-group"><label class="form-label">Author</label>
+              <select class="form-select" id="ops-author"><option>Victor</option><option>Collin</option></select>
+            </div>
+          </div>
+          <div class="form-group"><label class="form-label">Entry</label>
+            <textarea class="form-textarea" id="ops-text" rows="4" placeholder="Write your observation, lesson, or note..."></textarea>
+          </div>
+          <button class="btn btn-gold" onclick="addOpsEntry()">+ Add Entry</button>
+        </div>
+        <div>
+          <div id="ops-entries-wrap"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ PAGE: SETTINGS ════════════════════════ -->
+    <div class="page" id="page-settings">
+      <div class="page-header"><div class="page-title">Settings</div></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title mb-16">Account Parameters</div>
+          <div class="form-group"><label class="form-label">USD / TZS Rate</label><input class="form-input" type="number" id="set-rate" value="2600"/></div>
+          <div class="form-group"><label class="form-label">Account Size (USD)</label><input class="form-input" type="number" id="set-size" value="5000"/></div>
+          <div class="form-group"><label class="form-label">Profit Target (%)</label><input class="form-input" type="number" id="set-target" value="8"/></div>
+          <div class="form-group"><label class="form-label">Daily DD Limit (%)</label><input class="form-input" type="number" id="set-daily-dd" value="4"/></div>
+          <div class="form-group"><label class="form-label">Total DD Limit (%)</label><input class="form-input" type="number" id="set-total-dd" value="8"/></div>
+          <button class="btn btn-gold" onclick="saveSettings()">Save Settings</button>
+        </div>
+        <div class="card">
+          <div class="card-title mb-16">Ischus Capital — Roadmap</div>
+          <div id="roadmap-list"></div>
+        </div>
+      </div>
+    </div>
+
+  </main><!-- /main -->
+</div><!-- /app -->
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════════════════
+const STATE = {
+  currentUser: 'victor',
+  currentPage: 'dashboard',
+  accounts: [
+    { id:1, name:'Victor — Funded #1', trader:'Victor', firm:'Funding Pips', size:5000, phase:'Funded Phase 1', status:'funded', startDate:'2026-03-09', balance:5000, todayPnl:0, totalPnl:0, todayDD:0 },
+    { id:2, name:'Collin — Evaluation #1', trader:'Collin', firm:'Funding Pips', size:5000, phase:'Evaluation', status:'evaluation', startDate:'2026-03-09', balance:5000, todayPnl:0, totalPnl:0, todayDD:0 },
+  ],
+  trades: [],
+  mediaBookings: [],
+  opsEntries: [
+    { type:'Win', author:'Victor', text:'MILESTONE: Passed the $5,000 Funding Pips evaluation challenge. Victor now has a funded account. This is the company\'s first funded prop account — a major proof-of-work moment.', date:'2026-03-09T09:00:00' },
+    { type:'Business Note', author:'Collin', text:'Purchased Funding Pips $5,000 evaluation challenge. Challenge starts today. Target: 8% = $400 within 30 days. Max daily DD 4%, total DD 8%.', date:'2026-03-09T08:30:00' },
+  ],
+  forumPosts: {
+    forex: [
+      { author:'Victor', text:'EURUSD looking for a retest of the 1.0840 support before continuation. Watching for bullish engulfing on H4. Clean setup if it gets there.', time:'2h ago', likes:3 },
+      { author:'Collin', text:'Reminder: NFP this Friday. No trades 30min before and after. Protect the account.', time:'5h ago', likes:7 },
+    ],
+    dse: [
+      { author:'Victor', text:'CRDB Q3 results look strong. NPL ratio improving. AI engine flagged BUY at confidence 78%. Watching for breakout above 220.', time:'1d ago', likes:5 },
+    ],
+    bonds: [
+      { author:'Victor', text:'Tanzania 10-year treasury bonds currently yielding ~12%. Worth discussing in the Bonds course module.', time:'2d ago', likes:4 },
+    ],
+    crypto: [
+      { author:'Collin', text:'Bitcoin consolidating above $65K support. Macro tailwinds with ETF flows. Not a recommendation — for educational discussion only.', time:'3d ago', likes:6 },
+    ],
+    events: []
+  },
+  activeForum: 'forex',
+  checklistState: {},
+  selectedEmotion: null,
+  selectedEmotionZone: null,
+  settings: { rate: 2600, size: 5000, target: 8, dailyDD: 4, totalDD: 8 },
+};
+
+// ═══════════════════════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════════════════════
+function nav(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const pageEl = document.getElementById('page-' + page);
+  if (pageEl) pageEl.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'"+page+"'")) n.classList.add('active');
+  });
+  STATE.currentPage = page;
+  // close mobile sidebar
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('mob-overlay').classList.remove('show');
+  // page-specific renders
+  if (page==='dashboard') renderDashboard();
+  if (page==='tracker')  renderTrackerCards();
+  if (page==='rules')    renderRules();
+  if (page==='courses')  renderCourses('all');
+  if (page==='ai-engine') renderDSECards();
+  if (page==='community') renderForum(STATE.activeForum);
+  if (page==='media')     renderMediaPage();
+  if (page==='opslog')    renderOpsEntries();
+  if (page==='tradelog')  renderTradeLog();
+  if (page==='settings')  renderSettings();
+  if (page==='pretrade')  renderChecklist();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('mob-overlay').classList.toggle('show');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// USER
+// ═══════════════════════════════════════════════════════════════════════════
+function switchUser() {
+  STATE.currentUser = STATE.currentUser === 'victor' ? 'collin' : 'victor';
+  const u = STATE.currentUser === 'victor' ? {init:'VB',name:'Victor Busara',role:'CEO & Founder'} : {init:'CR',name:'Collin Rumisha',role:'Co-Builder & CTO'};
+  document.getElementById('sb-avatar').textContent = u.init;
+  document.getElementById('sb-name').textContent = u.name;
+  document.getElementById('topbar-user').textContent = u.init;
+  document.querySelector('.user-role').textContent = u.role;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════════════════════════════
+function renderDashboard() {
+  const totalPnl = STATE.trades.filter(t=>t.status==='closed').reduce((s,t)=>s+(t.pnl||0),0);
+  const icap = totalPnl * 0.3;
+  const closed = STATE.trades.filter(t=>t.status==='closed');
+  const wins = closed.filter(t=>(t.pnl||0)>0);
+  const wr = closed.length ? Math.round(wins.length/closed.length*100) : null;
+  document.getElementById('dash-pnl').textContent = '$' + totalPnl.toFixed(2);
+  document.getElementById('dash-pnl').className = 'kpi-value ' + (totalPnl>=0?'green':'red');
+  document.getElementById('dash-icap').textContent = '$' + icap.toFixed(2);
+  document.getElementById('dash-winrate').textContent = wr !== null ? wr+'%' : '—';
+  renderAccountCards('account-cards-wrap');
+  renderRecentTrades();
+}
+
+function renderAccountCards(containerId) {
+  const wrap = document.getElementById(containerId);
+  if (!wrap) return;
+  wrap.innerHTML = STATE.accounts.map(acc => {
+    const pct = Math.max(0, Math.min(100, (acc.totalPnl / (acc.size * 0.08)) * 100));
+    const isFunded = acc.status === 'funded';
+    const statusBadge = isFunded
+      ? '<span class="badge badge-green">FUNDED ✅</span>'
+      : '<span class="badge badge-gold">EVALUATION ⏳</span>';
+    return `
+    <div class="card" style="border-top: 3px solid ${isFunded?'var(--green)':'var(--amber)'}">
+      <div class="flex-between mb-16">
+        <div>
+          <div class="syne fw-700" style="font-size:16px">${acc.name}</div>
+          <div class="text-sm text-dim">${acc.firm} · ${acc.phase} · Start: ${acc.startDate}</div>
+        </div>
+        ${statusBadge}
+      </div>
+      <div class="grid-3 mb-16" style="gap:10px">
+        <div style="background:var(--navy3);border-radius:8px;padding:10px;text-align:center">
+          <div class="font-mono" style="font-size:16px;font-weight:700;color:${acc.totalPnl>=0?'var(--green)':'var(--red)'}">$${acc.totalPnl.toFixed(0)}</div>
+          <div class="text-sm text-dim mt-8">Total P&L</div>
+        </div>
+        <div style="background:var(--navy3);border-radius:8px;padding:10px;text-align:center">
+          <div class="font-mono" style="font-size:16px;font-weight:700;color:${acc.todayPnl>=0?'var(--green)':'var(--red)'}">$${acc.todayPnl.toFixed(0)}</div>
+          <div class="text-sm text-dim mt-8">Today P&L</div>
+        </div>
+        <div style="background:var(--navy3);border-radius:8px;padding:10px;text-align:center">
+          <div class="font-mono" style="font-size:16px;font-weight:700;color:var(--white)">$${acc.balance.toFixed(0)}</div>
+          <div class="text-sm text-dim mt-8">Balance</div>
+        </div>
+      </div>
+      <div class="mb-8">
+        <div class="flex-between text-sm mb-8">
+          <span class="text-dim">Profit target (8% = $${(acc.size*0.08).toFixed(0)})</span>
+          <span class="text-gold">${pct.toFixed(1)}%</span>
+        </div>
+        <div class="progress-wrap"><div class="progress-bar ${isFunded?'progress-green':'progress-gold'}" style="width:${pct}%"></div></div>
+      </div>
+      <div class="flex-between text-sm mt-12">
+        <span class="text-dim">Daily DD: $${Math.abs(acc.todayDD).toFixed(0)} / $${(acc.size*0.04).toFixed(0)}</span>
+        <span style="color:${Math.abs(acc.todayDD)>=(acc.size*0.04)?'var(--red)':'var(--green)'}">
+          ${Math.abs(acc.todayDD)>=(acc.size*0.04)?'⛔ LIMIT HIT':'✅ Within limit'}
+        </span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderRecentTrades() {
+  const body = document.getElementById('recent-trades-body');
+  const recent = STATE.trades.slice(-5).reverse();
+  if (!recent.length) {
+    body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--dim);padding:24px">No trades yet — log your first trade</td></tr>';
+    return;
+  }
+  body.innerHTML = recent.map(t => `
+    <tr>
+      <td class="font-mono fw-700">${t.pair}</td>
+      <td><span class="badge ${t.dir==='BUY'?'badge-green':'badge-red'}">${t.dir}</span></td>
+      <td>${t.lots}</td>
+      <td class="font-mono ${t.pnl>=0?'text-green':'text-red'}">${t.pnl!=null?'$'+t.pnl.toFixed(2):'—'}</td>
+      <td class="text-dim text-sm">${new Date(t.date).toLocaleDateString()}</td>
+    </tr>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TRACKER
+// ═══════════════════════════════════════════════════════════════════════════
+function renderTrackerCards() {
+  renderAccountCards('tracker-cards');
+  setTimeout(drawEquityCurve, 100);
+}
+
+function drawEquityCurve() {
+  const canvas = document.getElementById('equityCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth || 500;
+  canvas.height = 200;
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0,0,w,h);
+  // grid
+  ctx.strokeStyle = 'rgba(212,164,34,0.1)';
+  ctx.lineWidth = 1;
+  for (let i=1;i<5;i++) { ctx.beginPath(); ctx.moveTo(0,h/5*i); ctx.lineTo(w,h/5*i); ctx.stroke(); }
+  // flat line for now (no trades)
+  ctx.strokeStyle = 'rgba(212,164,34,0.6)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, h*0.6);
+  ctx.lineTo(w, h*0.6);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(212,164,34,0.06)';
+  ctx.beginPath(); ctx.moveTo(0,h*0.6); ctx.lineTo(w,h*0.6); ctx.lineTo(w,h); ctx.lineTo(0,h); ctx.closePath(); ctx.fill();
+  // label
+  ctx.fillStyle = 'rgba(139,160,180,0.8)';
+  ctx.font = '12px DM Sans';
+  ctx.fillText('Log trades to build equity curve', 16, h-12);
+}
+
+function addAccount() {
+  const name = document.getElementById('new-acc-name').value.trim();
+  const firm = document.getElementById('new-acc-firm').value.trim();
+  const trader = document.getElementById('new-acc-trader').value;
+  const size = parseFloat(document.getElementById('new-acc-size').value)||5000;
+  const phase = document.getElementById('new-acc-phase').value;
+  const date = document.getElementById('new-acc-date').value || new Date().toISOString().split('T')[0];
+  if (!name) { alert('Enter an account name'); return; }
+  STATE.accounts.push({ id: Date.now(), name, trader, firm, size, phase, status: phase.toLowerCase().includes('funded')?'funded':'evaluation', startDate:date, balance:size, todayPnl:0, totalPnl:0, todayDD:0 });
+  renderTrackerCards();
+  ['new-acc-name','new-acc-firm','new-acc-size','new-acc-date'].forEach(id => document.getElementById(id).value='');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PRE-TRADE CHECKLIST
+// ═══════════════════════════════════════════════════════════════════════════
+const CHECKLIST_ITEMS = [
+  { id:'news',   text:'Economic calendar checked — no high-impact news within 30 minutes of entry', tag:'RULE',  color:'var(--blue)', blocker:true },
+  { id:'dd',     text:'Daily drawdown limit NOT hit today (max 4% = $200 per account)', tag:'RISK',  color:'var(--red)', blocker:true },
+  { id:'tdd',    text:'Total account drawdown is still within limits (max 8% = $400)', tag:'RISK',  color:'var(--red)', blocker:true },
+  { id:'risk',   text:'Risk on this trade is 1–2% max ($50–$100 per account)', tag:'RISK',  color:'var(--red)', blocker:true },
+  { id:'con',    text:'No 2 consecutive losses already today — if yes, STOP', tag:'PSYCH', color:'var(--amber)', blocker:true },
+  { id:'entry',  text:'Clear entry reason defined — this is NOT a guess or gut feel', tag:'RULE',  color:'var(--blue)', blocker:true },
+  { id:'sl',     text:'Stop Loss placed and calculated BEFORE entering', tag:'RISK',  color:'var(--red)', blocker:true },
+  { id:'tp',     text:'Take Profit or exit plan is clearly defined', tag:'RULE',  color:'var(--blue)', blocker:false },
+  { id:'rr',     text:'R:R ratio is at minimum 1:1.5 on this trade', tag:'RISK',  color:'var(--red)', blocker:true },
+  { id:'fomo',   text:'NOT trading from FOMO, boredom, or to recover a previous loss', tag:'PSYCH', color:'var(--amber)', blocker:true },
+  { id:'pos',    text:'Currently fewer than 3 open positions across all accounts', tag:'RULE',  color:'var(--blue)', blocker:true },
+  { id:'trend',  text:'Trade aligns with higher timeframe direction (or clear counter-trend reason)', tag:'RULE',  color:'var(--blue)', blocker:false },
+  { id:'calm',   text:'Calm, rested, clear mental state — accept that a loss is possible', tag:'PSYCH', color:'var(--amber)', blocker:true },
+  { id:'form',   text:'Trade reason written in Section D above before entering', tag:'RULE',  color:'var(--blue)', blocker:true },
+];
+
+function renderChecklist() {
+  const wrap = document.getElementById('checklist-wrap');
+  wrap.innerHTML = `
+    <div class="table-wrap mb-8">
+      <table style="border-collapse:collapse;width:100%">
+        <thead><tr>
+          <th style="width:44px">✓</th>
+          <th>Checklist Item</th>
+          <th style="width:80px;text-align:center">Category</th>
+          <th style="width:70px;text-align:center">Blocker</th>
+        </tr></thead>
+        <tbody>${CHECKLIST_ITEMS.map(item => `
+          <tr class="checklist-row" id="crow-${item.id}" onclick="toggleCheck('${item.id}')" style="cursor:pointer">
+            <td style="padding:10px 14px;border-bottom:1px solid var(--line)">
+              <div class="check-box" id="cbox-${item.id}" style="border-radius:6px;border:2px solid var(--dim);width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all 0.15s">
+              </div>
+            </td>
+            <td style="padding:10px 14px;font-size:13px;line-height:1.5;border-bottom:1px solid var(--line)">${item.text}</td>
+            <td style="padding:10px 14px;text-align:center;border-bottom:1px solid var(--line)">
+              <span class="check-tag" style="background:${item.color}22;color:${item.color};border:1px solid ${item.color}44;font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px;letter-spacing:0.5px">${item.tag}</span>
+            </td>
+            <td style="padding:10px 14px;text-align:center;border-bottom:1px solid var(--line)">
+              ${item.blocker ? '<span style="color:var(--red);font-size:11px;font-weight:700">YES</span>' : '<span style="color:var(--dim);font-size:11px">—</span>'}
+            </td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div style="font-size:11px;color:var(--dim);text-align:right">${Object.values(STATE.checklistState).filter(v=>v).length} / ${CHECKLIST_ITEMS.length} checked</div>`;
+  CHECKLIST_ITEMS.forEach(item => { if (STATE.checklistState[item.id]) applyCheck(item.id, true); });
+  updateGoBanner();
+}
+
+function toggleCheck(id) {
+  STATE.checklistState[id] = !STATE.checklistState[id];
+  applyCheck(id, STATE.checklistState[id]);
+  // update count
+  const cnt = Object.values(STATE.checklistState).filter(v=>v).length;
+  const countEl = document.querySelector('#checklist-wrap div:last-child');
+  if (countEl) countEl.textContent = `${cnt} / ${CHECKLIST_ITEMS.length} checked`;
+  updateGoBanner();
+}
+
+function applyCheck(id, checked) {
+  const box = document.getElementById('cbox-'+id);
+  const row = document.getElementById('crow-'+id);
+  if (!box) return;
+  if (checked) {
+    box.style.background = 'var(--green)';
+    box.style.borderColor = 'var(--green)';
+    box.style.color = '#fff';
+    box.textContent = '✓';
+    if (row) row.style.background = 'rgba(29,184,122,0.05)';
+  } else {
+    box.style.background = 'transparent';
+    box.style.borderColor = 'var(--dim)';
+    box.style.color = '';
+    box.textContent = '';
+    if (row) row.style.background = '';
+  }
+}
+
+function updateGoBanner() {
+  const banner = document.getElementById('go-banner');
+  if (!banner) return;
+  const allChecked = CHECKLIST_ITEMS.every(i => STATE.checklistState[i.id]);
+  const emotionZone = STATE.selectedEmotionZone;
+  if (emotionZone === 'red') {
+    banner.className = 'nogo';
+    banner.textContent = '🚫 DO NOT TAKE THIS TRADE — Emotional state compromised. Step away.';
+    return;
+  }
+  if (allChecked) {
+    banner.className = 'go';
+    banner.textContent = '🟢 ALL CLEAR — You may enter this trade. Execute with discipline.';
+  } else {
+    const unchecked = CHECKLIST_ITEMS.filter(i => !STATE.checklistState[i.id] && i.blocker);
+    if (unchecked.length) {
+      banner.className = 'nogo';
+      banner.textContent = `🚫 DO NOT TAKE THIS TRADE — ${unchecked.length} blocker item(s) not confirmed.`;
+    } else {
+      banner.className = '';
+      banner.style.display = 'none';
+    }
+  }
+}
+
+function selectEmotion(el, zone) {
+  document.querySelectorAll('.emotion-pill').forEach(p => p.classList.remove('selected'));
+  el.classList.add('selected');
+  STATE.selectedEmotion = el.textContent;
+  STATE.selectedEmotionZone = zone;
+  document.getElementById('emotion-warning').style.display = zone==='red' ? 'flex' : 'none';
+  updateGoBanner();
+}
+
+function calcRR() {
+  const entry = parseFloat(document.getElementById('pt-entry').value);
+  const sl    = parseFloat(document.getElementById('pt-sl').value);
+  const tp    = parseFloat(document.getElementById('pt-tp').value);
+  const lots  = parseFloat(document.getElementById('pt-lots').value) || 0.1;
+  if (!entry || !sl || !tp) return;
+  const pip = 0.0001;
+  const pipVal = lots * 10;
+  const riskPips  = Math.abs(entry - sl) / pip;
+  const rewardPips= Math.abs(tp - entry) / pip;
+  const risk   = riskPips * pipVal;
+  const reward = rewardPips * pipVal;
+  const rr = risk > 0 ? (reward/risk).toFixed(2) : '—';
+  document.getElementById('calc-risk').textContent = '$'+risk.toFixed(2);
+  document.getElementById('calc-reward').textContent = '$'+reward.toFixed(2);
+  document.getElementById('calc-rr').textContent = '1:'+rr;
+  document.getElementById('calc-rr').style.color = parseFloat(rr)>=1.5 ? 'var(--green)' : 'var(--red)';
+}
+
+function logTradeFromPreTrade() {
+  const pair = document.getElementById('pt-pair').value.trim();
+  const dir  = document.getElementById('pt-dir').value;
+  const lots = parseFloat(document.getElementById('pt-lots').value)||0;
+  const entry= parseFloat(document.getElementById('pt-entry').value)||0;
+  const sl   = parseFloat(document.getElementById('pt-sl').value)||0;
+  const tp   = parseFloat(document.getElementById('pt-tp').value)||0;
+  const setup= document.getElementById('pt-setup').value;
+  const acc  = document.getElementById('pt-account').value;
+  if (!pair || !dir) { alert('Fill in at least pair and direction'); return; }
+  STATE.trades.push({ id:Date.now(), account:acc, pair:pair.toUpperCase(), dir, lots, entry, sl, tp, setup, date:new Date().toISOString(), status:'open', pnl:null, emotion:STATE.selectedEmotion });
+  alert('Trade logged as OPEN. Go to Trade Journal to close it.');
+  nav('tradelog');
+}
+
+function resetPreTrade() {
+  STATE.checklistState = {};
+  STATE.selectedEmotion = null;
+  STATE.selectedEmotionZone = null;
+  ['pt-pair','pt-entry','pt-lots','pt-sl','pt-tp','pt-reason','pt-invalidate'].forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('emotion-warning').style.display='none';
+  const banner=document.getElementById('go-banner'); banner.className=''; banner.style.display='none';
+  renderChecklist();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TRADE LOG
+// ═══════════════════════════════════════════════════════════════════════════
+function logTrade() {
+  const pair  = document.getElementById('tl-pair').value.trim();
+  const dir   = document.getElementById('tl-dir').value;
+  const lots  = parseFloat(document.getElementById('tl-lots').value)||0.1;
+  const entry = parseFloat(document.getElementById('tl-entry').value)||0;
+  const sl    = parseFloat(document.getElementById('tl-sl').value)||0;
+  const tp    = parseFloat(document.getElementById('tl-tp').value)||0;
+  const setup = document.getElementById('tl-setup').value;
+  const acc   = document.getElementById('tl-account').value;
+  const notes = document.getElementById('tl-notes').value;
+  if (!pair) { alert('Enter a currency pair'); return; }
+  STATE.trades.push({ id:Date.now(), account:acc, pair:pair.toUpperCase(), dir, lots, entry, sl, tp, setup, notes, date:new Date().toISOString(), status:'open', pnl:null });
+  renderTradeLog();
+  document.getElementById('tl-pair').value='';
+  document.getElementById('tl-notes').value='';
+}
+
+function closeTrade(id) {
+  const exitPrice = parseFloat(prompt('Enter exit price:'));
+  if (!exitPrice) return;
+  const trade = STATE.trades.find(t=>t.id===id);
+  if (!trade) return;
+  const pip = 0.0001;
+  const pipVal = trade.lots * 10;
+  const diff = trade.dir==='BUY' ? exitPrice - trade.entry : trade.entry - exitPrice;
+  const pnl  = (diff/pip) * pipVal;
+  trade.exitPrice = exitPrice;
+  trade.pnl = pnl;
+  trade.status = 'closed';
+  trade.closeDate = new Date().toISOString();
+  // update account
+  const acc = STATE.accounts.find(a=>a.name===trade.account);
+  if (acc) { acc.totalPnl += pnl; acc.todayPnl += pnl; acc.balance = acc.size + acc.totalPnl; if(pnl<0) acc.todayDD += pnl; }
+  renderTradeLog();
+  renderDashboard();
+}
+
+function renderTradeLog() {
+  // stats
+  const closed = STATE.trades.filter(t=>t.status==='closed');
+  const wins = closed.filter(t=>(t.pnl||0)>0);
+  const totalPnl = closed.reduce((s,t)=>s+(t.pnl||0),0);
+  const grossWin  = wins.reduce((s,t)=>s+(t.pnl||0),0);
+  const grossLoss = Math.abs(closed.filter(t=>(t.pnl||0)<=0).reduce((s,t)=>s+(t.pnl||0),0));
+  const pf = grossLoss>0 ? (grossWin/grossLoss).toFixed(2) : '—';
+  document.getElementById('tl-total').textContent = STATE.trades.length;
+  document.getElementById('tl-wr').textContent = closed.length ? Math.round(wins.length/closed.length*100)+'%' : '—';
+  document.getElementById('tl-pnl').textContent = '$'+totalPnl.toFixed(2);
+  document.getElementById('tl-pnl').className = 'kpi-value '+(totalPnl>=0?'green':'red');
+  document.getElementById('tl-pf').textContent = pf;
+  // open trades
+  const open = STATE.trades.filter(t=>t.status==='open');
+  const openWrap = document.getElementById('open-trades-wrap');
+  openWrap.innerHTML = open.length ? open.map(t=>`
+    <div class="card mb-12" style="border-left:3px solid var(--amber)">
+      <div class="flex-between mb-12">
+        <div class="flex gap-8 align-items:center">
+          <span class="syne fw-700" style="font-size:16px">${t.pair}</span>
+          <span class="badge ${t.dir==='BUY'?'badge-green':'badge-red'}">${t.dir}</span>
+          <span class="badge badge-dim">${t.lots} lots</span>
+          <span class="badge badge-gold">OPEN</span>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="closeTrade(${t.id})">Close Trade</button>
+      </div>
+      <div class="grid-3 text-sm" style="gap:10px">
+        <div class="text-dim">Entry: <span class="font-mono text-white">${t.entry||'—'}</span></div>
+        <div class="text-dim">SL: <span class="font-mono text-red">${t.sl||'—'}</span></div>
+        <div class="text-dim">TP: <span class="font-mono text-green">${t.tp||'—'}</span></div>
+      </div>
+      <div class="text-sm text-dim mt-8">${t.account} · ${t.setup} · ${new Date(t.date).toLocaleString()}</div>
+    </div>`).join('') : '<div class="card"><p style="text-align:center;color:var(--dim);padding:20px">No open trades</p></div>';
+  // history
+  const body = document.getElementById('trade-history-body');
+  if (!STATE.trades.length) {
+    body.innerHTML='<tr><td colspan="12" style="text-align:center;color:var(--dim);padding:24px">No trades logged yet</td></tr>';
+    return;
+  }
+  body.innerHTML = [...STATE.trades].reverse().map((t,i)=>`
+    <tr>
+      <td class="text-dim">${STATE.trades.length-i}</td>
+      <td class="text-sm text-dim">${new Date(t.date).toLocaleDateString()}</td>
+      <td class="text-sm">${t.account.split('—')[0].trim()}</td>
+      <td class="font-mono fw-700">${t.pair}</td>
+      <td><span class="badge ${t.dir==='BUY'?'badge-green':'badge-red'}">${t.dir}</span></td>
+      <td>${t.lots}</td>
+      <td class="font-mono">${t.entry||'—'}</td>
+      <td class="font-mono">${t.exitPrice||'—'}</td>
+      <td class="text-sm text-dim">${t.setup}</td>
+      <td class="font-mono ${t.pnl!=null?(t.pnl>=0?'text-green':'text-red'):'text-dim'}">${t.pnl!=null?'$'+t.pnl.toFixed(2):'—'}</td>
+      <td><span class="badge ${t.status==='open'?'badge-gold':'(t.pnl>=0?\'badge-green\':\'badge-red\')'}">${t.status==='open'?'OPEN':(t.pnl>=0?'WIN':'LOSS')}</span></td>
+      <td>${t.status==='open'?`<button class="btn btn-outline btn-sm" onclick="closeTrade(${t.id})">Close</button>`:''}</td>
+    </tr>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// RULES
+// ═══════════════════════════════════════════════════════════════════════════
+const HARD_RULES = [
+  'Max daily drawdown: 4% = $200 per account. Hit this → STOP TODAY.',
+  'Max total drawdown: 8% = $400 per account. Hit this → ACCOUNT CLOSED.',
+  'Never enter a trade without a Stop Loss defined first.',
+  '2 consecutive losses today → stop trading for the rest of the day.',
+  'Never move Stop Loss further away from entry. Only trail to lock profit.',
+  'Maximum 3 open positions across all accounts simultaneously.',
+];
+const TARGET_RULES = [
+  'Profit target: 8% = $400 → FUNDED account unlocked.',
+  'Minimum risk per trade: 1% = $50.',
+  'Maximum risk per trade: 2% = $100.',
+  'Minimum R:R on entry: 1:1.5.',
+  'Profit split: 70% personal / 30% ICAP company fund.',
+  'Review all trades every Sunday. No review = no improvement.',
+];
+const FULL_RULES = [
+  { cat:'RULE',  text:'Complete the Pre-Trade Form before every single trade.' },
+  { cat:'RULE',  text:'Check the economic calendar every session. Avoid trading 30min before/after high-impact news.' },
+  { cat:'RISK',  text:'Position size is always 1–2% of account. No exceptions, no revenge doubling.' },
+  { cat:'PSYCH', text:'If your emotional state is FOMO, anger, or greed — do not open the platform.' },
+  { cat:'RISK',  text:'Every Stop Loss must be set before the trade is entered. Non-negotiable.' },
+  { cat:'RULE',  text:'R:R minimum 1:1.5. If you cannot define TP before entry, skip the trade.' },
+  { cat:'PSYCH', text:'Losing 2 in a row today means your edge has been compromised. Stop, review, return tomorrow.' },
+  { cat:'RULE',  text:'Trade with the higher timeframe trend unless you have specific, documented counter-trend confluence.' },
+  { cat:'RULE',  text:'Maximum 3 simultaneous open positions across ALL accounts combined.' },
+  { cat:'PSYCH', text:'A loss is a cost of business. Process it, log the lesson, move on.' },
+  { cat:'RISK',  text:'Daily drawdown limit ($200) is a hard boundary. No overriding it "just once."' },
+  { cat:'RULE',  text:'Log every trade. No trade goes unrecorded. This data is your edge over time.' },
+  { cat:'PSYCH', text:'Do not check P&L obsessively mid-trade. Set SL/TP and let the trade breathe.' },
+  { cat:'RULE',  text:'30% of all monthly prop profits transfer to ICAP operating account automatically.' },
+];
+
+function renderRules() {
+  document.getElementById('hard-rules-list').innerHTML = HARD_RULES.map((r,i)=>`
+    <div class="rule-item" style="border-left-color:var(--red)">
+      <div class="rule-num" style="background:var(--red);color:#fff">${i+1}</div>
+      <div class="rule-text">${r}</div>
+    </div>`).join('');
+  document.getElementById('target-rules-list').innerHTML = TARGET_RULES.map((r,i)=>`
+    <div class="rule-item" style="border-left-color:var(--green)">
+      <div class="rule-num" style="background:var(--green)">${i+1}</div>
+      <div class="rule-text">${r}</div>
+    </div>`).join('');
+  const cols = {'RULE':'var(--blue)','RISK':'var(--red)','PSYCH':'var(--amber)'};
+  document.getElementById('full-rules-list').innerHTML = FULL_RULES.map((r,i)=>`
+    <div class="rule-item">
+      <div class="rule-num">${i+1}</div>
+      <div class="rule-text">
+        ${r.text}
+        <div class="rule-category" style="color:${cols[r.cat]}">${r.cat}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// COURSES
+// ═══════════════════════════════════════════════════════════════════════════
+const COURSES = [
+  { id:1, title:'Personal Finance Fundamentals', instructor:'Victor Busara', phase:'free', emoji:'💰', bg:'#1A3A2A', modules:6, lessons:18, priority:'P1', status:'Recording Now', progress:20 },
+  { id:2, title:'Forex Trading: Foundations to Advanced', instructor:'Victor + Collin', phase:'p1', emoji:'📈', bg:'#1A2A3A', modules:10, lessons:35, priority:'P1', status:'Recording Now', progress:15 },
+  { id:3, title:'DSE Stock Market Investing', instructor:'Victor + DSE specialist', phase:'p1', emoji:'🏛️', bg:'#2A1A3A', modules:8, lessons:28, priority:'P1', status:'Starts Week 2', progress:0 },
+  { id:4, title:'Government & Corporate Bonds (Tanzania)', instructor:'Hire: Treasury/BOT specialist', phase:'p1', emoji:'📜', bg:'#2A2A1A', modules:6, lessons:20, priority:'P1', status:'Month 2', progress:0 },
+  { id:5, title:'Cryptocurrency Investing', instructor:'Hire: Verified crypto educator', phase:'p2', emoji:'₿', bg:'#1A2A3A', modules:7, lessons:24, priority:'P2', status:'Month 2', progress:0 },
+  { id:6, title:'Real Estate Investment (Tanzania)', instructor:'Hire: Licensed real estate professional', phase:'p2', emoji:'🏠', bg:'#2A1A1A', modules:6, lessons:20, priority:'P2', status:'Month 3', progress:0 },
+  { id:7, title:'ETFs: Exchange Traded Funds', instructor:'Hire: Fund manager / CFA educator', phase:'p2', emoji:'📊', bg:'#1A2A2A', modules:5, lessons:18, priority:'P2', status:'Month 3', progress:0 },
+  { id:8, title:'UTT AMIS / Mifuko ya Pamoja', instructor:'Hire: UTT AMIS representative', phase:'p2', emoji:'🤝', bg:'#2A2A1A', modules:5, lessons:16, priority:'P2', status:'Month 3', progress:0 },
+  { id:9, title:'Financial Modelling & Valuation', instructor:'Hire: CFA / Accountant', phase:'p3', emoji:'📐', bg:'#1A1A3A', modules:7, lessons:25, priority:'P3', status:'Month 4', progress:0 },
+  { id:10,title:'Building a Diversified Portfolio', instructor:'Victor Busara', phase:'p3', emoji:'🌍', bg:'#1A3A3A', modules:5, lessons:15, priority:'P3', status:'Month 5', progress:0 },
+];
+
+function filterCourses(phase, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  renderCourses(phase);
+}
+
+function renderCourses(phase) {
+  const list = phase==='all' ? COURSES : COURSES.filter(c=>c.phase===phase);
+  document.getElementById('course-grid').innerHTML = list.map(c=>`
+    <div class="course-card">
+      <div class="course-thumb" style="background:${c.bg}">${c.emoji}</div>
+      <div class="course-body">
+        <div class="flex gap-8 mb-8">
+          <span class="badge badge-dim">${c.priority}</span>
+          <span class="badge ${c.status==='Recording Now'?'badge-green':'badge-dim'}">${c.status}</span>
+        </div>
+        <div class="course-title">${c.title}</div>
+        <div class="course-instructor">👤 ${c.instructor}</div>
+        ${c.progress>0?`
+          <div class="course-progress">
+            <div class="flex-between text-sm mb-8"><span class="text-dim">Progress</span><span class="text-gold">${c.progress}%</span></div>
+            <div class="progress-wrap"><div class="progress-bar progress-gold" style="width:${c.progress}%"></div></div>
+          </div>`:''
+        }
+        <div class="course-meta">
+          <span>${c.modules} modules · ${c.lessons} lessons</span>
+          <span class="badge ${c.phase==='free'?'badge-green':'badge-dim'}">${c.phase==='free'?'FREE':c.phase==='p1'?'P1 Core':c.phase==='p2'?'Phase 2':'Phase 3'}</span>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// AI DSE ENGINE
+// ═══════════════════════════════════════════════════════════════════════════
+const DSE_STOCKS = [
+  { ticker:'CRDB', company:'CRDB Bank', signal:'BUY',  conf:78, pe:'6.4x', eps:'+18%', roe:'14.2%', reason:'Q3 net profit beat consensus by 12%. NPL ratio improved to 4.2% from 5.8% YoY. EPS growth 18%. P/E of 6.4x below sector average 8.1x. Dividend yield 7.2% attractive.', risk:'TZS depreciation pressure on USD liabilities; watch Q4 provisioning.', updated:'Mar 2026' },
+  { ticker:'NMB',  company:'NMB Bank', signal:'HOLD', conf:61, pe:'7.8x', eps:'+9%',  roe:'12.1%', reason:'Steady revenue growth but rising operating costs offset top-line improvement. Strong retail banking franchise intact. Awaiting Q4 report for clearer direction.', risk:'Compressed NIMs; rising staff costs.', updated:'Mar 2026' },
+  { ticker:'TBL',  company:'Tanzania Breweries', signal:'SELL', conf:67, pe:'18.2x', eps:'-4%', roe:'9.8%', reason:'Revenue growth slowing as consumer spending tightens. Raw material costs remain elevated. Valuation stretched at current P/E. Downside risk to consensus estimates.', risk:'Input cost inflation; currency headwinds; market share pressure from imports.', updated:'Mar 2026' },
+  { ticker:'TOL',  company:'TOL Gases', signal:'BUY',  conf:71, pe:'9.1x', eps:'+14%', roe:'16.3%', reason:'Industrial gas demand recovering strongly post-COVID. Capacity expansion complete. Export revenues diversifying revenue base. P/E discount to peers unwarranted.', risk:'Infrastructure dependency; single-market concentration.', updated:'Mar 2026' },
+  { ticker:'SIMBA',company:'Simba Cement', signal:'HOLD', conf:55, pe:'11.4x', eps:'+6%', roe:'11.0%', reason:'Infrastructure spending tailwinds support volumes, but margin recovery slower than expected. Competitive pricing environment pressuring profitability.', risk:'Input cost volatility; competition from imports.', updated:'Mar 2026' },
+  { ticker:'DCB',  company:'DCB Commercial Bank', signal:'BUY',  conf:63, pe:'5.9x', eps:'+21%', roe:'13.5%', reason:'Fastest EPS growth among tracked DSE banks. Low P/E multiple offers value entry. Expanding SME loan book with improving credit quality metrics.', risk:'Smaller balance sheet; limited diversification; execution risk on growth targets.', updated:'Mar 2026' },
+];
+
+function renderDSECards() {
+  document.getElementById('dse-cards-grid').innerHTML = DSE_STOCKS.map(s=>`
+    <div class="ai-card">
+      <div class="ai-card-header">
+        <div class="flex-between">
+          <div>
+            <div class="ai-card-ticker">${s.ticker}</div>
+            <div class="ai-card-company">${s.company} · DSE</div>
+          </div>
+          <div class="text-sm text-dim">${s.updated}</div>
+        </div>
+      </div>
+      <div class="ai-card-body">
+        <div class="ai-decision">
+          <div class="ai-signal ${s.signal.toLowerCase()}">${s.signal}</div>
+          <div>
+            <div class="ai-conf-val">${s.conf}%</div>
+            <div class="ai-confidence">Confidence</div>
+          </div>
+        </div>
+        <div class="ai-reason">${s.reason}</div>
+        <div class="ai-metrics">
+          <div class="ai-metric"><div class="ai-metric-val">${s.pe}</div><div class="ai-metric-key">P/E</div></div>
+          <div class="ai-metric"><div class="ai-metric-val" style="color:${s.eps.includes('-')?'var(--red)':'var(--green)'}">${s.eps}</div><div class="ai-metric-key">EPS YoY</div></div>
+          <div class="ai-metric"><div class="ai-metric-val">${s.roe}</div><div class="ai-metric-key">ROE</div></div>
+        </div>
+        <div class="mt-12 text-sm" style="color:var(--amber)">⚠️ Risk: ${s.risk}</div>
+        <div class="mt-8 text-sm text-dim" style="font-style:italic">Educational purposes only. Not financial advice.</div>
+      </div>
+    </div>`).join('');
+}
+
+function runAIScan() {
+  const ticker = document.getElementById('ai-ticker').value;
+  if (!ticker) { alert('Select a stock ticker first'); return; }
+  const stock = DSE_STOCKS.find(s=>s.ticker===ticker);
+  if (!stock) { alert('Stock not in database yet'); return; }
+  alert(`AI Analysis for ${ticker}:\n\nDecision: ${stock.signal} (${stock.conf}% confidence)\n\n${stock.reason}\n\nRisk: ${stock.risk}`);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PORTFOLIO MILESTONES
+// ═══════════════════════════════════════════════════════════════════════════
+function renderMilestones() {
+  const goals = [
+    { label:'ICAP Fund — $5,000', current:0, target:5000 },
+    { label:'First Funded Account', current:5000, target:5000 },
+    { label:'3x Funded Accounts', current:1, target:3, unit:'accounts' },
+    { label:'100 Education Subscribers', current:0, target:100 },
+    { label:'Year 1 Revenue $22,675', current:0, target:22675 },
+  ];
+  const el = document.getElementById('milestone-goals');
+  if (!el) return;
+  el.innerHTML = goals.map(g=>{
+    const pct = Math.min(100, g.unit==='accounts' ? g.current/g.target*100 : g.current/g.target*100);
+    return `
+    <div class="mb-16">
+      <div class="flex-between text-sm mb-8">
+        <span>${g.label}</span>
+        <span class="text-gold">${g.unit?g.current+'/'+g.target+' '+g.unit:Math.round(pct)+'%'}</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar ${pct>=100?'progress-green':'progress-gold'}" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// COMMUNITY
+// ═══════════════════════════════════════════════════════════════════════════
+const FORUM_COLORS = { Victor:'#D4A422', Collin:'#3B9DDD', default:'#1DB87A' };
+
+function switchForum(forum, btn) {
+  STATE.activeForum = forum;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  renderForum(forum);
+}
+
+function renderForum(forum) {
+  const posts = STATE.forumPosts[forum] || [];
+  const wrap = document.getElementById('forum-posts-wrap');
+  if (!wrap) return;
+  wrap.innerHTML = posts.length ? posts.map(p=>`
+    <div class="forum-post">
+      <div class="post-header">
+        <div class="post-avatar" style="background:${FORUM_COLORS[p.author]||FORUM_COLORS.default}">${p.author[0]}</div>
+        <div>
+          <div style="font-size:13px;font-weight:600">${p.author}</div>
+          <div class="text-sm text-dim">${p.time}</div>
+        </div>
+      </div>
+      <div class="post-text">${p.text}</div>
+      <div class="post-actions">
+        <div class="post-action">👍 ${p.likes}</div>
+        <div class="post-action">💬 Reply</div>
+        <div class="post-action">🔖 Save</div>
+      </div>
+    </div>`).join('') :
+    '<div class="card"><p style="text-align:center;color:var(--dim);padding:24px">No posts yet — be the first to start the discussion.</p></div>';
+  renderEvents();
+  renderCohorts();
+}
+
+function addForumPost() {
+  const text = document.getElementById('forum-post-text').value.trim();
+  if (!text) return;
+  const forum = STATE.activeForum;
+  if (!STATE.forumPosts[forum]) STATE.forumPosts[forum] = [];
+  const author = STATE.currentUser === 'victor' ? 'Victor' : 'Collin';
+  STATE.forumPosts[forum].unshift({ author, text, time:'Just now', likes:0 });
+  document.getElementById('forum-post-text').value = '';
+  renderForum(forum);
+}
+
+function renderEvents() {
+  const el = document.getElementById('events-list');
+  if (!el) return;
+  const events = [
+    { title:'DSE Market Visit', date:'Mar 20, 2026', type:'In-Person' },
+    { title:'Live Forex Session with Victor', date:'Mar 15, 2026', type:'Online' },
+    { title:'Investor Day — Ischus Capital', date:'Month 8 (Oct 2026)', type:'Hybrid' },
+  ];
+  el.innerHTML = events.map(e=>`
+    <div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)">
+      <div style="background:var(--navy3);border-radius:8px;padding:8px 12px;text-align:center;min-width:56px">
+        <div style="font-size:10px;color:var(--dim)">📅</div>
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:600">${e.title}</div>
+        <div style="font-size:11px;color:var(--dim)">${e.date} · ${e.type}</div>
+      </div>
+    </div>`).join('');
+}
+
+function renderCohorts() {
+  const el = document.getElementById('cohorts-list');
+  if (!el) return;
+  const cohorts = [
+    { name:'Forex Foundations — March 2026', members:12 },
+    { name:'DSE Stocks — Beginner Group', members:8 },
+    { name:'Personal Finance Challenge', members:25 },
+  ];
+  el.innerHTML = cohorts.map(c=>`
+    <div style="background:var(--navy3);border-radius:8px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center">
+      <div style="font-size:13px;font-weight:500">${c.name}</div>
+      <span class="badge badge-dim">${c.members} members</span>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// MEDIA
+// ═══════════════════════════════════════════════════════════════════════════
+const MEDIA_PACKAGES = [
+  { tier:'Bronze', duration:'4hr', price:180000, color:'#8B6914', items:['1x Camera', 'Basic lighting kit', 'Standard tripod', 'Lapel mic'] },
+  { tier:'Bronze', duration:'8hr', price:300000, color:'#8B6914', items:['1x Camera', 'Basic lighting kit', 'Standard tripod', 'Lapel mic', 'Full day rate'] },
+  { tier:'Silver', duration:'4hr', price:350000, color:'#A8A8B4', items:['1x Premium camera', '2x Lights', 'Fluid head tripod', 'Rode microphone', 'Reflector'] },
+  { tier:'Silver', duration:'8hr', price:580000, color:'#A8A8B4', items:['1x Premium camera', '2x Lights', 'Fluid head tripod', 'Rode microphone', 'Reflector', 'Full day rate'] },
+  { tier:'Gold',   duration:'4hr', price:650000, color:'#C49A28', items:['2x Cameras', 'Full lighting setup', 'Fluid head tripods x2', 'Wireless mics', 'Drone (subject to approval)'] },
+  { tier:'Platinum',duration:'8hr',price:1200000,color:'#D4A422', items:['Full cinematic kit', '3x Cameras', 'Advanced lighting', 'Drone', 'Wireless audio system', 'On-site tech support'] },
+];
+
+function renderMediaPage() {
+  const grid = document.getElementById('media-packages-grid');
+  grid.innerHTML = MEDIA_PACKAGES.map(p=>`
+    <div class="package-card">
+      <div class="package-tier" style="color:${p.color}">${p.tier} — ${p.duration}</div>
+      <div class="package-price" style="color:${p.color}">TZS ${p.price.toLocaleString()}</div>
+      <div class="package-period">${p.duration} booking</div>
+      <div class="package-items">${p.items.map(i=>`<div class="package-item">${i}</div>`).join('')}</div>
+    </div>`).join('');
+  renderMediaBookings();
+}
+
+function addMediaBooking() {
+  const client = document.getElementById('media-client').value.trim();
+  const pkg    = document.getElementById('media-pkg-sel');
+  const amount = parseInt(pkg.value);
+  const label  = pkg.options[pkg.selectedIndex].text;
+  const date   = document.getElementById('media-date').value || new Date().toISOString().split('T')[0];
+  const status = document.getElementById('media-status').value;
+  if (!client) { alert('Enter client name'); return; }
+  STATE.mediaBookings.push({ id:Date.now(), client, label, amount, date, status });
+  document.getElementById('media-client').value='';
+  renderMediaBookings();
+  // update monthly
+  const thisMonth = new Date().getMonth();
+  const monthTotal = STATE.mediaBookings.filter(b=>{
+    const d = new Date(b.date); return d.getMonth()===thisMonth && b.status!=='Cancelled';
+  }).reduce((s,b)=>s+b.amount,0);
+  document.getElementById('media-month-rev').textContent = 'TZS '+monthTotal.toLocaleString();
+}
+
+function renderMediaBookings() {
+  const body = document.getElementById('media-bookings-body');
+  if (!body) return;
+  if (!STATE.mediaBookings.length) {
+    body.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--dim);padding:20px">No bookings yet</td></tr>';
+    return;
+  }
+  body.innerHTML=[...STATE.mediaBookings].reverse().map(b=>`
+    <tr>
+      <td class="text-sm text-dim">${b.date}</td>
+      <td>${b.client}</td>
+      <td class="text-sm">${b.label.split('—')[0]}</td>
+      <td class="font-mono text-gold">TZS ${b.amount.toLocaleString()}</td>
+      <td><span class="badge ${b.status==='Completed'?'badge-green':b.status==='Cancelled'?'badge-red':'badge-gold'}">${b.status}</span></td>
+    </tr>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// OPS LOG
+// ═══════════════════════════════════════════════════════════════════════════
+function addOpsEntry() {
+  const type   = document.getElementById('ops-type').value;
+  const author = document.getElementById('ops-author').value;
+  const text   = document.getElementById('ops-text').value.trim();
+  if (!text) return;
+  STATE.opsEntries.unshift({ type, author, text, date:new Date().toISOString() });
+  document.getElementById('ops-text').value='';
+  renderOpsEntries();
+}
+
+function renderOpsEntries() {
+  const wrap = document.getElementById('ops-entries-wrap');
+  if (!wrap) return;
+  const COLORS = {Win:'var(--green)',Mistake:'var(--red)',Warning:'var(--amber)','Daily Review':'var(--gold)','Trade Lesson':'var(--blue)'};
+  wrap.innerHTML = STATE.opsEntries.map(e=>`
+    <div class="journal-entry" style="border-left-color:${COLORS[e.type]||'var(--gold)'}">
+      <div class="journal-meta">
+        <span class="badge badge-dim">${e.type}</span>
+        <div class="post-avatar" style="background:${FORUM_COLORS[e.author]||'var(--dim)'};width:24px;height:24px;font-size:10px">${e.author[0]}</div>
+        <span class="fw-700 text-sm">${e.author}</span>
+        <span class="journal-date">${new Date(e.date).toLocaleString()}</span>
+      </div>
+      <div class="journal-body">${e.text}</div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// SETTINGS & ROADMAP
+// ═══════════════════════════════════════════════════════════════════════════
+function saveSettings() {
+  STATE.settings.rate    = parseFloat(document.getElementById('set-rate').value)||2600;
+  STATE.settings.size    = parseFloat(document.getElementById('set-size').value)||5000;
+  STATE.settings.target  = parseFloat(document.getElementById('set-target').value)||8;
+  STATE.settings.dailyDD = parseFloat(document.getElementById('set-daily-dd').value)||4;
+  STATE.settings.totalDD = parseFloat(document.getElementById('set-total-dd').value)||8;
+  alert('Settings saved!');
+}
+
+function renderSettings() {
+  const roadmap = [
+    { phase:'Phase 1 — MVP', months:'Months 1–3', items:['Auth + onboarding', 'LMS v1 + video player', 'Prop Tracker v1', 'AI Engine v1 (5 DSE stocks)', 'Community forums', '50 internal beta users'] },
+    { phase:'Phase 2 — Beta', months:'Months 4–6', items:['Flutterwave + M-Pesa payments', 'AI enhancement + decision history', 'DSE live data feeds', 'iOS + Android App Store', '200 beta users'] },
+    { phase:'Phase 3 — Launch', months:'Months 7–12', items:['Full course library on launch day', 'Public marketing campaign', 'Investor Day Month 8', 'DSE broker MOU Month 9', 'Swahili UI Month 10'] },
+  ];
+  const el = document.getElementById('roadmap-list');
+  if (!el) return;
+  el.innerHTML = roadmap.map(r=>`
+    <div style="margin-bottom:20px">
+      <div class="flex gap-8 mb-8"><span class="syne fw-700" style="font-size:13px">${r.phase}</span><span class="badge badge-dim">${r.months}</span></div>
+      ${r.items.map(i=>`<div style="font-size:12px;color:var(--dim);padding:3px 0 3px 12px;border-left:2px solid var(--line)">→ ${i}</div>`).join('')}
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════════════════
+function init() {
+  renderDashboard();
+  renderChecklist();
+  renderMilestones();
+  // set today's date on forms
+  const today = new Date().toISOString().split('T')[0];
+  const dateEl = document.getElementById('media-date');
+  if (dateEl) dateEl.value = today;
+  const accDateEl = document.getElementById('new-acc-date');
+  if (accDateEl) accDateEl.value = today;
+  drawEquityCurve();
+}
+
+window.addEventListener('load', init);
+window.addEventListener('resize', () => { if (STATE.currentPage==='tracker') drawEquityCurve(); });
+</script>
+</body>
+</html>
